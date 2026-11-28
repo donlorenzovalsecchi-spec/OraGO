@@ -4,6 +4,7 @@ import { ArrowLeft, Bell, CalendarCheck, ClipboardCheck, Home, Info, Megaphone, 
 import { useSessione } from '../context/Sessione'
 import { Logo } from './Comuni'
 import AggiornamentoApp from './AggiornamentoApp'
+import BannerNotifica from './BannerNotifica'
 import { contaNonLetti } from '../lib/avvisi'
 import { supabase } from '../lib/supabase'
 import { indiceCronologia, isAnnidata, isAppIOS, paginaGenitore, titoloPagina } from '../lib/navigazione'
@@ -105,6 +106,7 @@ export default function Layout() {
           <UserRound size={22} />
         </Link>
       </header>
+      <BannerNotifica />
       <main className="contenuto">
         <AggiornamentoApp />
         <Outlet />
