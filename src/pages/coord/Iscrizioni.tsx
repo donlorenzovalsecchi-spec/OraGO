@@ -6,7 +6,7 @@ import { messaggioErrore } from '../../lib/errori'
 import { dataIt, scaricaCsv } from '../../lib/esporta'
 import { eta, riassuntoDisp } from '../../lib/iscrizione'
 import { TAGLIE, type Anagrafica, type Disponibilita, type Profilo } from '../../lib/tipi'
-import { Avatar, BadgeFascia, Caricamento, Dialogo, Messaggio } from '../../components/Comuni'
+import { Avatar, BadgeFascia, Caricamento, Dialogo, FotoIngrandibile, Messaggio } from '../../components/Comuni'
 import NoteAnimatore from '../../components/NoteAnimatore'
 
 /** Chi ha completato l'iscrizione, dati di ciascuno, taglie ed export */
@@ -96,7 +96,10 @@ export default function Iscrizioni() {
 
       {aperto && (
         <Dialogo titolo={`${aperto.nome} ${aperto.cognome}`} onChiudi={() => setAperto(null)}>
-          <p><BadgeFascia fascia={fasce.find((f) => f.id === aperto.fascia_id)} /></p>
+          <div className="riga" style={{ marginBottom: 12 }}>
+            <FotoIngrandibile path={aperto.foto_path} nome={`${aperto.nome} ${aperto.cognome}`} />
+            <BadgeFascia fascia={fasce.find((f) => f.id === aperto.fascia_id)} />
+          </div>
           {!a ? <p>Non ha ancora completato l'iscrizione.</p> : (
             <ul className="lista">
               <li><div className="sotto">Nascita</div>{dataIt(a.data_nascita)} ({eta(a.data_nascita)} anni)</li>

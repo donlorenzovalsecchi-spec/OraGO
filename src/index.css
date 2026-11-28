@@ -25,6 +25,7 @@
   --ombra: 0 1px 2px rgb(17 24 39 / 0.06), 0 4px 12px rgb(17 24 39 / 0.06);
   --spazio: 16px;
   --barra-h: 64px;
+  --barra-stato: #2563eb;
 
   --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
@@ -46,12 +47,22 @@
     --urgente-testo: #fca5a5;
     --ok-testo: #86efac;
     --ombra: 0 1px 2px rgb(0 0 0 / 0.4);
+    --barra-stato: #0b1220;
     color-scheme: dark;
   }
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+html { background: var(--sfondo); }
+body { padding-top: env(safe-area-inset-top); }
+/* App installata su iPhone: la barra di stato è trasparente (black-translucent),
+   quindi coloriamo noi la fascia in alto: blu in chiaro, scura in modo scuro.
+   Nel browser la fascia è alta 0. */
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: env(safe-area-inset-top); background: var(--barra-stato); pointer-events: none;
+}
 body {
   font-family: var(--font);
   font-size: 16px;
@@ -71,11 +82,11 @@ img { max-width: 100%; display: block; }
 button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- Struttura ---------- */
-.app { min-height: 100dvh; display: flex; flex-direction: column; }
+.app { min-height: calc(100dvh - env(safe-area-inset-top)); display: flex; flex-direction: column; }
 .testata {
-  position: sticky; top: 0; z-index: 10;
+  position: sticky; top: env(safe-area-inset-top); z-index: 10;
   display: flex; align-items: center; gap: 10px;
-  padding: calc(env(safe-area-inset-top) + 10px) var(--spazio) 10px;
+  padding: 10px var(--spazio);
   background: color-mix(in srgb, var(--sfondo) 88%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--bordo);
@@ -351,7 +362,8 @@ details.gioco summary { cursor: pointer; min-height: 32px; }
 /* Oggi: tasto per le urgenze e pensiero del giorno */
 .chiama-urgenza { display: flex; width: 100%; justify-content: center; gap: 8px; background: var(--urgente); border-color: var(--urgente); color: #fff; margin-bottom: 12px; min-height: 48px; text-decoration: none; }
 .chiama-urgenza:hover { background: var(--urgente-testo); }
-.pensiero { background: var(--sole-tenue); border-color: var(--sole); }
+.pensiero { background: var(--sole-tenue); border-color: var(--sole); padding: 20px 22px; }
+.pensiero p { line-height: 1.6; }
 
 /* ---------- Ritmo verticale della pagina ----------
    Distanze uniformi tra i blocchi principali: 16px tra blocchi, 28px prima di un nuovo titolo di sezione,
@@ -367,3 +379,13 @@ details.gioco summary { cursor: pointer; min-height: 32px; }
 .scheda > h2 + .sotto { margin-bottom: 12px; }
 .scheda .fila-pulsanti { margin-top: 4px; }
 fieldset .schede-giorni { flex-wrap: wrap; }
+
+/* Foto che si apre in grande (Area coordinatore › Iscrizioni e Utenti) */
+.foto-apri { background: none; border: 0; padding: 0; cursor: zoom-in; border-radius: 50%; }
+.foto-intera {
+  position: fixed; inset: 0; z-index: 200; background: rgb(0 0 0 / 0.88);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); cursor: zoom-out;
+}
+.foto-intera img { max-width: 100%; max-height: calc(100% - 40px); object-fit: contain; border-radius: var(--raggio-s); }
+.foto-intera .sotto { color: #e5e7eb; }

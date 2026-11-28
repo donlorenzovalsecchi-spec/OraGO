@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase'
 import { caricaFoto } from '../../lib/foto'
 import { messaggioErrore } from '../../lib/errori'
 import type { Profilo } from '../../lib/tipi'
-import { Avatar, BadgeFascia, Caricamento, Dialogo, Messaggio } from '../../components/Comuni'
+import { Avatar, BadgeFascia, Caricamento, Dialogo, FotoIngrandibile, Messaggio } from '../../components/Comuni'
 
 type Bozza = Omit<Profilo, 'id' | 'user_id' | 'foto_path'> & { id?: string; foto_path?: string | null }
 const vuota: Bozza = { nome: '', cognome: '', codice_fiscale: '', email: '', telefono: '', tipo: 'animatore', fascia_id: null, ruolo: 'utente', attivo: true }
@@ -158,6 +158,7 @@ export default function Utenti() {
             </div>
             <div className="campo">
               <span style={{ fontWeight: 600, fontSize: '0.92rem' }}>Foto</span>
+              {bozza.foto_path && !foto && <div style={{ alignSelf: 'flex-start' }}><FotoIngrandibile path={bozza.foto_path} nome={`${bozza.nome} ${bozza.cognome}`} /></div>}
               {foto && <p className="sotto" style={{ margin: 0 }}>Scelta: {foto.name}</p>}
               <div style={{ alignSelf: 'flex-start' }}><SceltaFoto onFoto={setFoto} fotocamera="environment" /></div>
             </div>
