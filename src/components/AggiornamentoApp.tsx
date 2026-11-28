@@ -8,7 +8,7 @@ export default function AggiornamentoApp() {
   } = useRegisterSW()
   if (!daAggiornare) return null
   return (
-    <div className="scheda promemoria riga" role="status">
+    <div className="scheda promemoria riga non-stampare" role="status">
       <span className="cresce">È disponibile una nuova versione dell'app.</span>
       <button className="pulsante piccolo" onClick={() => updateServiceWorker(true)}>
         Aggiorna

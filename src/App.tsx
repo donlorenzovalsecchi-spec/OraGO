@@ -34,6 +34,8 @@ const Liste = lazy(() => import('./pages/coord/Liste'))
 const GestioneSegnalazioni = lazy(() => import('./pages/coord/GestioneSegnalazioni'))
 const GestioneVerifiche = lazy(() => import('./pages/coord/GestioneVerifiche'))
 const InviaNotifiche = lazy(() => import('./pages/coord/InviaNotifiche'))
+const CondividiApp = lazy(() => import('./pages/coord/CondividiApp'))
+const Chiusura = lazy(() => import('./pages/coord/Chiusura'))
 const Iscrizioni = lazy(() => import('./pages/coord/Iscrizioni'))
 const Squadre = lazy(() => import('./pages/coord/Squadre'))
 const GestioneGiochi = lazy(() => import('./pages/coord/GestioneGiochi'))
@@ -100,6 +102,8 @@ function Rotte() {
           <Route path="segnalazioni" element={<GestioneSegnalazioni />} />
           <Route path="verifiche" element={<GestioneVerifiche />} />
           <Route path="notifiche" element={<InviaNotifiche />} />
+          <Route path="condividi" element={<CondividiApp />} />
+          <Route path="chiusura" element={<Chiusura />} />
           <Route path="iscrizioni" element={<Iscrizioni />} />
           <Route path="squadre" element={<Squadre />} />
           <Route path="giochi" element={<GestioneGiochi />} />
