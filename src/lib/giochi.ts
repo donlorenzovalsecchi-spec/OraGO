@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Campo, Compito, Gioco, Punteggio, Squadra, SlotGioco, TipoGioco } from './tipi'
+import type { Campo, Compito, Gioco, Punteggio, Settimana, Squadra, SlotGioco, TipoGioco } from './tipi'
 
 export async function caricaListeGiochi() {
   const [c, t] = await Promise.all([
@@ -54,16 +54,46 @@ export const STATI_GIOCO = { proposto: 'Da approvare', approvato: 'Approvato', r
 /** Punti del tipo di gioco per una posizione (oltre l'ultima: 0) */
 export const puntiPer = (tipo: TipoGioco | undefined, posizione: number) => tipo?.punti[posizione - 1] ?? 0
 
-export interface RigaClassifica { squadra: Squadra; punti: number; posizione: number; giochi: number }
+/** Punti extra, ogni settimana finita, alla squadra con più punti buone azioni (a pari merito a tutte) */
+export const PREMIO_BUONE_AZIONI = 400
 
-/** Classifica con parimerito: a punti uguali stessa posizione, la successiva salta (1, 1, 3) */
-export function calcolaClassifica(squadre: Squadra[], punteggi: Punteggio[]): RigaClassifica[] {
-  const righe = squadre.map((s) => {
-    const mie = punteggi.filter((p) => p.squadra_id === s.id && !p.annullato)
-    return { squadra: s, punti: mie.reduce((t, p) => t + p.punti, 0), giochi: mie.filter((p) => p.posizione !== null).length, posizione: 0 }
-  }).sort((a, b) => b.punti - a.punti || a.squadra.ordine - b.squadra.ordine || a.squadra.nome.localeCompare(b.squadra.nome))
+export interface RigaClassifica { squadra: Squadra; punti: number; posizione: number; giochi: number; premi: number }
+
+const valido = (p: Punteggio) => !p.annullato
+const somma = (lista: Punteggio[]) => lista.reduce((t, p) => t + p.punti, 0)
+
+/** Posizioni con parimerito: a punti uguali stessa posizione, la successiva salta (1, 1, 3) */
+function ordina<T extends { squadra: Squadra; punti: number; posizione: number }>(righe: T[]): T[] {
+  righe.sort((a, b) => b.punti - a.punti || a.squadra.ordine - b.squadra.ordine || a.squadra.nome.localeCompare(b.squadra.nome))
   righe.forEach((r, i) => { r.posizione = i > 0 && r.punti === righe[i - 1].punti ? righe[i - 1].posizione : i + 1 })
   return righe
+}
+
+/** Squadre vincitrici delle buone azioni in una settimana (vuoto se nessuno ha punti) */
+export function vincitoriBuoneAzioni(squadre: Squadra[], punteggi: Punteggio[], s: Settimana): number[] {
+  const tot = squadre.map((q) => ({ id: q.id, punti: somma(punteggi.filter((p) => valido(p) && p.categoria === 'buone_azioni' && p.squadra_id === q.id && p.giorno >= s.inizio && p.giorno <= s.fine)) }))
+  const max = Math.max(0, ...tot.map((t) => t.punti))
+  return max > 0 ? tot.filter((t) => t.punti === max).map((t) => t.id) : []
+}
+
+/** Settimane finite (il giorno dopo l'ultimo giorno della settimana) */
+export const settimaneFinite = (settimane: Settimana[], adesso = Date.now()) =>
+  settimane.filter((s) => adesso > Date.parse(s.fine + 'T23:59:59'))
+
+/** Classifica generale: punti dei giochi + premi buone azioni delle settimane finite */
+export function calcolaClassifica(squadre: Squadra[], punteggi: Punteggio[], settimane: Settimana[] = [], adesso = Date.now()): RigaClassifica[] {
+  const finite = settimaneFinite(settimane, adesso)
+  const vinte = finite.flatMap((s) => vincitoriBuoneAzioni(squadre, punteggi, s))
+  return ordina(squadre.map((q) => {
+    const mie = punteggi.filter((p) => valido(p) && p.categoria !== 'buone_azioni' && p.squadra_id === q.id)
+    const premi = vinte.filter((id) => id === q.id).length
+    return { squadra: q, punti: somma(mie) + premi * PREMIO_BUONE_AZIONI, giochi: mie.filter((p) => p.posizione !== null).length, premi, posizione: 0 }
+  }))
+}
+
+/** Classifica delle buone azioni (solo i punti buone azioni, di tutta l'estate) */
+export function classificaBuoneAzioni(squadre: Squadra[], punteggi: Punteggio[]) {
+  return ordina(squadre.map((q) => ({ squadra: q, punti: somma(punteggi.filter((p) => valido(p) && p.categoria === 'buone_azioni' && p.squadra_id === q.id)), posizione: 0 })))
 }
 
 export async function isSegnapunti(profiloId: string, coordinatore: boolean): Promise<boolean> {

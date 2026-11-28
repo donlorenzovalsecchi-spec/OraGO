@@ -20,9 +20,9 @@ function normalizza(scelte: Map<number, number>): Map<number, number> {
 export default function InserisciRisultato() {
   const [query] = useSearchParams()
   const navigate = useNavigate()
-  const { fasce, profilo } = useSessione()
+  const { fasce, profilo, isCoordinatore } = useSessione()
   const [fascia, setFascia] = useState(Number(query.get('fascia')) || profilo?.fascia_id || fasce[0]?.id || 0)
-  const [modo, setModo] = useState<'gioco' | 'penalita'>('gioco')
+  const [modo, setModo] = useState<'gioco' | 'penalita' | 'buone'>(query.get('modo') === 'buone' && isCoordinatore ? 'buone' : 'gioco')
   const [squadre, setSquadre] = useState<Squadra[] | null>(null)
   const [tipi, setTipi] = useState<TipoGioco[]>([])
   const [giochi, setGiochi] = useState<Gioco[]>([])
@@ -76,7 +76,9 @@ export default function InserisciRisultato() {
         p_fascia: fascia, p_gioco: gioco?.id ?? null, p_nome: gioco?.nome ?? nome, p_tipo: gioco?.tipo_gioco_id ?? tipo, p_giorno: giorno,
         p_posizioni: [...posizioni].map(([squadra, posizione]) => ({ squadra, posizione })),
       })
-      : await supabase.rpc('registra_penalita', { p_squadra: squadraPen, p_punti: segno * Math.abs(punti), p_motivo: motivo })
+      : modo === 'buone'
+        ? await supabase.rpc('registra_buona_azione', { p_squadra: squadraPen, p_punti: Math.abs(punti), p_motivo: motivo, p_giorno: giorno })
+        : await supabase.rpc('registra_penalita', { p_squadra: squadraPen, p_punti: segno * Math.abs(punti), p_motivo: motivo })
     setInvio(false)
     if (r.error) { setErrore(messaggioErrore(r.error)); return }
     navigate(-1)
@@ -94,9 +96,10 @@ export default function InserisciRisultato() {
           {fasce.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
         </select>
       </div>
-      <div className="schede-giorni">
+      <div className="schede-giorni" style={{ flexWrap: 'wrap' }}>
         <button type="button" aria-pressed={modo === 'gioco'} onClick={() => setModo('gioco')}>Risultato di un gioco</button>
-        <button type="button" aria-pressed={modo === 'penalita'} onClick={() => setModo('penalita')}>Penalità o bonus</button>
+        <button type="button" aria-pressed={modo === 'penalita'} onClick={() => { setModo('penalita'); setSegno(-1) }}>Penalità o bonus</button>
+        {isCoordinatore && <button type="button" aria-pressed={modo === 'buone'} onClick={() => { setModo('buone'); setSegno(1) }}>Buone azioni</button>}
       </div>
       {n === 0 ? <p className="vuoto">Le squadre di questa fascia non sono ancora state create.</p> : (
         <form className="scheda" onSubmit={salva}>
@@ -144,14 +147,19 @@ export default function InserisciRisultato() {
                 <select id="ir-sq" value={squadraPen} onChange={(e) => setSquadraPen(Number(e.target.value))}>
                   {squadre.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
                 </select></div>
-              <div className="fila-pulsanti" style={{ marginBottom: 12 }}>
-                <button type="button" className={`pulsante piccolo ${segno === -1 ? 'pericolo' : 'leggero'}`} onClick={() => setSegno(-1)}>Penalità</button>
-                <button type="button" className={`pulsante piccolo ${segno === 1 ? '' : 'leggero'}`} onClick={() => setSegno(1)}>Bonus</button>
-              </div>
+              {modo === 'buone' ? (
+                <div className="campo"><label htmlFor="ir-giorno-ba">Giorno</label>
+                  <input id="ir-giorno-ba" type="date" value={giorno} onChange={(e) => setGiorno(e.target.value)} /></div>
+              ) : (
+                <div className="fila-pulsanti" style={{ marginBottom: 12 }}>
+                  <button type="button" className={`pulsante piccolo ${segno === -1 ? 'pericolo' : 'leggero'}`} onClick={() => setSegno(-1)}>Penalità</button>
+                  <button type="button" className={`pulsante piccolo ${segno === 1 ? '' : 'leggero'}`} onClick={() => setSegno(1)}>Bonus</button>
+                </div>
+              )}
               <div className="campo"><label htmlFor="ir-punti">Punti</label>
                 <input id="ir-punti" type="number" min={1} max={1000} required value={punti} onChange={(e) => setPunti(Number(e.target.value))} /></div>
               <div className="campo"><label htmlFor="ir-motivo">Motivo</label>
-                <input id="ir-motivo" required minLength={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Es. ritardo al rientro" /></div>
+                <input id="ir-motivo" required minLength={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder={modo === 'buone' ? 'Es. hanno aiutato a riordinare la palestra' : 'Es. ritardo al rientro'} /></div>
             </>
           )}
           <Messaggio tipo="errore">{errore}</Messaggio>
