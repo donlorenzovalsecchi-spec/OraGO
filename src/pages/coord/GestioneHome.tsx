@@ -7,7 +7,7 @@ import { dataIt } from '../../lib/esporta'
 import { RUOLI_DESTINATARI, type ContenutoHome, type RuoloDestinatario, type Squadra } from '../../lib/tipi'
 import { Caricamento, Messaggio } from '../../components/Comuni'
 
-const vuoto = { titolo: '', testo: '', link: '', fascia: '', squadra: '', ruoli: [] as RuoloDestinatario[], dal: '', al: '' }
+const vuoto = { titolo: '', testo: '', link: '', fascia: '', squadra: '', ruoli: [] as RuoloDestinatario[], dal: '', al: '', avvisa: true }
 
 /** Coordinatore: contenuti fissati in cima alla pagina Oggi, con i destinatari scelti */
 export default function GestioneHome() {
@@ -16,6 +16,7 @@ export default function GestioneHome() {
   const [squadre, setSquadre] = useState<Squadra[]>([])
   const [nuovo, setNuovo] = useState(vuoto)
   const [errore, setErrore] = useState('')
+  const [esito, setEsito] = useState('')
 
   const carica = useCallback(async () => {
     const [c, s] = await Promise.all([
@@ -35,17 +36,24 @@ export default function GestioneHome() {
   async function aggiungi(e: FormEvent) {
     e.preventDefault()
     setErrore('')
+    setEsito('')
     const link = nuovo.link.trim()
-    const { error } = await supabase.from('contenuti_home').insert({
+    const { data, error } = await supabase.from('contenuti_home').insert({
       titolo: nuovo.titolo.trim(), testo: nuovo.testo.trim() || null,
       link: link ? (link.startsWith('http') || link.startsWith('/') ? link : `/${link}`) : null,
       ruoli: nuovo.ruoli.length === RUOLI_DESTINATARI.length ? [] : nuovo.ruoli,
       fascia_id: nuovo.fascia ? Number(nuovo.fascia) : null, squadra_id: nuovo.squadra ? Number(nuovo.squadra) : null,
       dal: nuovo.dal || null, al: nuovo.al || null,
-    })
+    }).select('id').single()
     if (error) { setErrore(messaggioErrore(error)); return }
+    const avvisa = nuovo.avvisa
     setNuovo(vuoto)
     carica()
+    if (avvisa && data) {
+      const r = await supabase.functions.invoke('notifiche', { body: { azione: 'nota_home', contenuto_id: data.id } })
+      if (r.error || r.data?.errore) setErrore(`Nota fissata, ma la notifica non è partita: ${r.data?.errore ?? messaggioErrore(r.error)}`)
+      else setEsito(`Nota fissata e notifica inviata: ${r.data.persone} destinatari, arrivata su ${r.data.dispositivi} dispositivi.`)
+    }
   }
 
   async function elimina(id: string) {
@@ -67,6 +75,7 @@ export default function GestioneHome() {
       <h1>Note in home</h1>
       <p className="sotto">Compaiono in cima alla pagina Oggi solo alle persone che scegli. Chi non è tra i destinatari non le riceve nemmeno sul telefono.</p>
       <Messaggio tipo="errore">{errore}</Messaggio>
+      <Messaggio tipo="ok">{esito}</Messaggio>
       <form className="scheda" onSubmit={aggiungi}>
         <h2><Pin size={22} aria-hidden /> Nuova nota</h2>
         <div className="campo"><label htmlFor="gh-titolo">Titolo *</label>
@@ -102,6 +111,11 @@ export default function GestioneHome() {
           <div className="campo" style={{ flex: 1, minWidth: 130 }}><label htmlFor="gh-al">Al</label>
             <input id="gh-al" type="date" value={nuovo.al} onChange={(e) => setNuovo({ ...nuovo, al: e.target.value })} /></div>
         </div>
+        <label className="riga" style={{ minHeight: 44, gap: 8 }}>
+          <input type="checkbox" checked={nuovo.avvisa} onChange={(e) => setNuovo({ ...nuovo, avvisa: e.target.checked })} style={{ width: 22, height: 22 }} />
+          Avvisa i destinatari con una notifica push
+        </label>
+        <p className="sotto" style={{ marginTop: 0 }}>Per le note riservate (a un ruolo, una fascia o una squadra) la notifica non mostra il titolo, perché compare anche a schermo bloccato.</p>
         <button className="pulsante">Fissa in home</button>
       </form>
       <ul className="lista scheda" style={{ padding: '4px var(--spazio)' }}>

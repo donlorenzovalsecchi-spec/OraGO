@@ -13,7 +13,7 @@ import SceltaFoto from '../components/SceltaFoto'
 
 const vuota: DatiAnagrafica = {
   data_nascita: '', residenza: '', emergenza_nome: '', emergenza_telefono: '',
-  scuola: '', classe: '', sport: '', hobby: '', punti_forza: '', fragilita: '', note_coordinatori: '',
+  scuola: '', classe: '', sport: '', hobby: '', strumento: '', punti_forza: '', fragilita: '', note_coordinatori: '',
   taglia_maglia: null, taglia_pantaloncini: null,
 }
 
@@ -79,6 +79,7 @@ export default function Iscrizione({ primoAccesso = false }: { primoAccesso?: bo
     e.preventDefault()
     if (!profilo || !ana) return
     if (!foto) { setMsg({ tipo: 'errore', testo: 'Aggiungi una tua foto: è obbligatoria.' }); return }
+    if (!ana.taglia_maglia || !ana.taglia_pantaloncini) { setMsg({ tipo: 'errore', testo: 'Scegli la taglia della maglia e dei pantaloncini.' }); return }
     setInvio(true)
     setMsg(null)
     try {
@@ -172,6 +173,8 @@ export default function Iscrizione({ primoAccesso = false }: { primoAccesso?: bo
             <input id="i-sport" value={testo('sport')} onChange={(e) => set('sport', e.target.value)} /></div>
           <div className="campo"><label htmlFor="i-hobby">Hobby</label>
             <input id="i-hobby" value={testo('hobby')} onChange={(e) => set('hobby', e.target.value)} /></div>
+          <div className="campo"><label htmlFor="i-strumento">Suoni uno strumento? Quale?</label>
+            <input id="i-strumento" placeholder="Es. chitarra" value={testo('strumento')} onChange={(e) => set('strumento', e.target.value)} /></div>
           <div className="campo"><label htmlFor="i-forza">I tuoi punti di forza</label>
             <textarea id="i-forza" rows={2} value={testo('punti_forza')} onChange={(e) => set('punti_forza', e.target.value)} /></div>
           <div className="campo"><label htmlFor="i-fragili">I tuoi punti di fragilità</label>
@@ -181,15 +184,15 @@ export default function Iscrizione({ primoAccesso = false }: { primoAccesso?: bo
         </section>
 
         <section className="scheda">
-          <h2><Shirt size={22} aria-hidden /> Taglie</h2>
+          <h2><Shirt size={22} aria-hidden /> Taglie *</h2>
           <div className="fila-pulsanti">
-            <div className="campo" style={{ flex: 1, minWidth: 130 }}><label htmlFor="i-maglia">Maglia</label>
-              <select id="i-maglia" value={ana.taglia_maglia ?? ''} onChange={(e) => set('taglia_maglia', (e.target.value || null) as Taglia | null)}>
-                <option value="">—</option>{TAGLIE.map((t) => <option key={t}>{t}</option>)}
+            <div className="campo" style={{ flex: 1, minWidth: 130 }}><label htmlFor="i-maglia">Maglia *</label>
+              <select id="i-maglia" required value={ana.taglia_maglia ?? ''} onChange={(e) => set('taglia_maglia', (e.target.value || null) as Taglia | null)}>
+                <option value="">Scegli</option>{TAGLIE.map((t) => <option key={t}>{t}</option>)}
               </select></div>
-            <div className="campo" style={{ flex: 1, minWidth: 130 }}><label htmlFor="i-pant">Pantaloncini</label>
-              <select id="i-pant" value={ana.taglia_pantaloncini ?? ''} onChange={(e) => set('taglia_pantaloncini', (e.target.value || null) as Taglia | null)}>
-                <option value="">—</option>{TAGLIE.map((t) => <option key={t}>{t}</option>)}
+            <div className="campo" style={{ flex: 1, minWidth: 130 }}><label htmlFor="i-pant">Pantaloncini *</label>
+              <select id="i-pant" required value={ana.taglia_pantaloncini ?? ''} onChange={(e) => set('taglia_pantaloncini', (e.target.value || null) as Taglia | null)}>
+                <option value="">Scegli</option>{TAGLIE.map((t) => <option key={t}>{t}</option>)}
               </select></div>
           </div>
         </section>

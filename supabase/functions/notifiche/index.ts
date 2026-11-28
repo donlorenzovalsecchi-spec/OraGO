@@ -66,6 +66,37 @@ Deno.serve(async (req) => {
 
     // Invio: solo il coordinatore
     if (io.ruolo !== 'coordinatore') return risposta({ errore: 'Solo il coordinatore può inviare notifiche' }, 403)
+    if (azione === 'nota_home') {
+      const { data: nota } = await admin.from('contenuti_home').select('id, titolo, ruoli, fascia_id, squadra_id').eq('id', String(corpo.contenuto_id ?? '')).maybeSingle()
+      if (!nota) return risposta({ errore: 'Nota non trovata' }, 404)
+      const ruoli: string[] = nota.ruoli ?? []
+      let q = admin.from('profili').select('id, tipo, ruolo').eq('attivo', true)
+      if (nota.fascia_id) q = q.eq('fascia_id', nota.fascia_id)
+      let persone = (await q).data ?? []
+      // Stesse regole di contenuto_per() nel database
+      if (ruoli.length) persone = persone.filter((p) =>
+        (ruoli.includes('coordinatori') && p.ruolo === 'coordinatore') ||
+        (ruoli.includes('volontari') && p.tipo === 'volontario') ||
+        (ruoli.includes('animatori') && p.tipo === 'animatore'))
+      if (nota.squadra_id) {
+        const { data: sa } = await admin.from('squadre_animatori').select('profilo_id').eq('squadra_id', nota.squadra_id)
+        const nella = new Set((sa ?? []).map((x) => x.profilo_id))
+        persone = persone.filter((p) => nella.has(p.id))
+      }
+      const ids = persone.map((p) => p.id).filter((id) => id !== io.id)
+      const { data: subs } = ids.length
+        ? await admin.from('push_iscrizioni').select('id, endpoint, p256dh, auth').in('profilo_id', ids)
+        : { data: [] }
+      // Le note riservate non mostrano il titolo a schermo bloccato
+      const riservata = ruoli.length > 0 || !!nota.fascia_id || !!nota.squadra_id
+      const r = await invia(subs ?? [], {
+        titolo: 'Nuova nota in home',
+        testo: riservata ? 'C\'è una nota per te: apri OraGO per leggerla.' : String(nota.titolo).slice(0, 120),
+        link: '/',
+      })
+      return risposta({ persone: ids.length, dispositivi: r.ok, scadute: r.scadute })
+    }
+
     const titolo = String(corpo.titolo ?? '').trim().slice(0, 80)
     const testo = String(corpo.testo ?? '').trim().slice(0, 500)
     const link = corpo.link ? String(corpo.link) : null
