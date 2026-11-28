@@ -293,3 +293,45 @@ details.gioco summary { cursor: pointer; min-height: 32px; }
 .pallino { width: 14px; height: 14px; border-radius: 999px; display: inline-block; flex: none; }
 .annullato { text-decoration: line-through; opacity: 0.6; }
 .scheda.fissato { border-left: 4px solid var(--accento); }
+
+/* Strumenti per animare (cronometro, timer, dadi, segnapunti) */
+.strumento { display: flex; flex-direction: column; gap: 10px; }
+.display-tempo { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.1; flex: 1; }
+.display-tempo.grande { font-size: clamp(3.2rem, 18vw, 5rem); padding: 8px 0; }
+.strumento .barra-media > div { height: 100%; border-radius: 999px; transition: width 100ms linear; }
+.strumento.finito { animation: lampeggia 1s ease-in-out 3; }
+@keyframes lampeggia { 50% { background: var(--sole-tenue, #FEF3C7); } }
+.tempo-scaduto { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; color: var(--urgente-testo); margin: 4px 0 0; }
+.nome-strumento { flex: 1; min-width: 0; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--bordo); background: var(--superficie); color: var(--inchiostro); font: inherit; font-weight: 700; }
+.numero-corto { width: 84px; min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--bordo); background: var(--superficie); color: var(--inchiostro); font-size: 16px; }
+.giri { margin: 0; padding-left: 1.6em; max-height: 160px; overflow: auto; font-variant-numeric: tabular-nums; }
+.segna { justify-content: space-between; }
+.icona-btn.grande { width: 64px; height: 64px; border-radius: 999px; border: 1.5px solid var(--bordo); }
+.icona-btn.grande.piena { background: var(--accento); color: #fff; border-color: var(--accento); }
+.lancia { min-height: 64px; font-size: 1.15rem; margin-bottom: 12px; }
+.dadi { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.dado { width: 72px; height: 72px; border-radius: 14px; background: var(--superficie); border: 2px solid var(--inchiostro); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 8px; }
+.dado.numero { display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; }
+.pallino-dado { width: 12px; height: 12px; border-radius: 999px; background: var(--inchiostro); place-self: center; }
+.rotola .dado { animation: rotola 300ms ease-out; }
+@keyframes rotola { from { transform: rotate(-90deg) scale(0.6); opacity: 0.3; } to { transform: none; opacity: 1; } }
+.totale-dadi { text-align: center; font-size: 1.2rem; margin: 12px 0 0; }
+.tabella-manche { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabella-manche th, .tabella-manche td { padding: 6px 8px; border-bottom: 1px solid var(--bordo); text-align: center; }
+.tabella-manche th[scope="row"] { text-align: left; }
+.tabella-manche .in-corso { color: var(--testo-2); }
+.tabella-manche .totale { font-weight: 800; }
+
+/* Archivi: giochi, quiz, prove */
+.filtri-archivio .cerca { flex-direction: row; align-items: center; gap: 8px; }
+.filtri-archivio .cerca input { flex: 1; }
+.filtro-select { min-height: 44px; border-radius: 10px; border: 1.5px solid var(--bordo); padding: 0 10px; background: var(--superficie); color: var(--inchiostro); font-size: 16px; }
+.voce-archivio > summary { cursor: pointer; padding: 14px var(--spazio); list-style: none; }
+.voce-archivio > summary::-webkit-details-marker { display: none; }
+.voce-archivio > .gioco-corpo, .voce-archivio > .pulsante { margin-left: var(--spazio); margin-right: var(--spazio); }
+.a-capo { white-space: pre-line; }
+.domanda-quiz { text-align: center; }
+.testo-domanda { font-size: 1.3rem; font-weight: 700; margin: 12px 0 16px; }
+.risposta-quiz { font-size: 1.2rem; font-weight: 800; color: var(--accento-testo); background: var(--accento-tenue); border-radius: 12px; padding: 12px; margin: 0; }
+.voce-scelta { width: 100%; text-align: left; background: none; border: 0; padding: 6px 0; min-height: 44px; flex-wrap: wrap; color: inherit; font: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .rotola .dado, .strumento.finito { animation: none; } }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Dices, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useSessione } from '../context/Sessione'
 import { supabase } from '../lib/supabase'
@@ -12,6 +12,8 @@ import SchedaGioco from '../components/SchedaGioco'
 
 /** Giochi: gli slot previsti dal coordinatore, i giochi approvati e le proposte */
 export default function Giochi() {
+  const [query] = useSearchParams()
+  const archivio = query.get('archivio')
   const { profilo, fasce } = useSessione()
   const [fascia, setFascia] = useState(profilo?.fascia_id ?? fasce[0]?.id ?? 0)
   const [slot, setSlot] = useState<SlotGioco[] | null>(null)
@@ -61,6 +63,9 @@ export default function Giochi() {
     <>
       <h1>Giochi</h1>
       <p className="sotto">Proponi un gioco in uno degli spazi previsti dal coordinatore. Dopo l'approvazione compare nel programma.</p>
+      {archivio
+        ? <div className="avviso info">Scegli lo spazio in cui proporre il gioco preso dall'archivio, poi premi «Proponi un gioco».</div>
+        : <Link to="/info/archivio-giochi" className="pulsante leggero piccolo" style={{ marginBottom: 12 }}>Cerca idee nell'archivio giochi</Link>}
       {(!profilo?.fascia_id || profilo.ruolo === 'coordinatore') && (
         <div className="campo">
           <label htmlFor="gi-fascia">Fascia</label>
@@ -110,7 +115,7 @@ export default function Giochi() {
                 {s.note && <p className="sotto" style={{ margin: '4px 0' }}>{s.note}</p>}
                 {approvati.map((g) => <SchedaGioco key={g.id} gioco={g} tipi={tipi} campi={campi} nomi={nomi} />)}
                 {inAttesa > 0 && <p className="sotto" style={{ margin: '4px 0' }}>{inAttesa} {inAttesa === 1 ? 'proposta' : 'proposte'} in attesa di approvazione</p>}
-                <Link className="pulsante secondario piccolo" style={{ marginTop: 6 }} to={`/info/giochi/proponi/${s.id}?fascia=${fascia}`}><Plus size={16} aria-hidden /> Proponi un gioco</Link>
+                <Link className="pulsante secondario piccolo" style={{ marginTop: 6 }} to={`/info/giochi/proponi/${s.id}?fascia=${fascia}${archivio ? `&archivio=${archivio}` : ''}`}><Plus size={16} aria-hidden /> Proponi un gioco</Link>
               </div>
             )
           })}

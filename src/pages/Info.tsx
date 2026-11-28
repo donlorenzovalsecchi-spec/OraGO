@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
-import { BookUser, CalendarDays, ChevronRight, Dices, Palette, Smartphone, Trophy, Users } from 'lucide-react'
+import { BookOpen, BookUser, CalendarDays, ChevronRight, Dices, Hourglass, Lightbulb, ListOrdered, Palette, Smartphone, Timer, Trophy, Users, Zap, type LucideIcon } from 'lucide-react'
 
-const voci = [
+type Voce = { to: string; label: string; icona: LucideIcon }
+
+const voci: Voce[] = [
   { to: '/info/programmi', label: 'Programmi settimanali', icona: CalendarDays },
   { to: '/info/classifica', label: 'Classifica delle squadre', icona: Trophy },
   { to: '/info/giochi', label: 'Giochi: proponi e consulta', icona: Dices },
@@ -11,19 +13,37 @@ const voci = [
   { to: '/come-installare', label: "Come installare l'app", icona: Smartphone },
 ]
 
+const strumenti: Voce[] = [
+  { to: '/info/cronometro', label: 'Cronometro', icona: Timer },
+  { to: '/info/timer', label: 'Timer', icona: Hourglass },
+  { to: '/info/dadi', label: 'Dadi', icona: Dices },
+  { to: '/info/segnapunti', label: 'Segnapunti', icona: ListOrdered },
+  { to: '/info/archivio-giochi', label: 'Archivio giochi', icona: BookOpen },
+  { to: '/info/quiz', label: 'Quiz al volo', icona: Lightbulb },
+  { to: '/info/tappabuchi', label: 'Prove tappabuchi (max 5 minuti)', icona: Zap },
+]
+
+function Menu({ voci }: { voci: Voce[] }) {
+  return (
+    <nav className="scheda" style={{ paddingTop: 0, paddingBottom: 0 }}>
+      {voci.map(({ to, label, icona: Icona }) => (
+        <Link key={to} to={to} className="voce-menu">
+          <Icona size={22} aria-hidden />
+          <span className="cresce">{label}</span>
+          <ChevronRight size={20} aria-hidden />
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
 export default function Info() {
   return (
     <>
       <h1>Info</h1>
-      <nav className="scheda" style={{ paddingTop: 0, paddingBottom: 0 }}>
-        {voci.map(({ to, label, icona: Icona }) => (
-          <Link key={to} to={to} className="voce-menu">
-            <Icona size={22} aria-hidden />
-            <span className="cresce">{label}</span>
-            <ChevronRight size={20} aria-hidden />
-          </Link>
-        ))}
-      </nav>
+      <Menu voci={voci} />
+      <h2>Strumenti per animare</h2>
+      <Menu voci={strumenti} />
     </>
   )
 }

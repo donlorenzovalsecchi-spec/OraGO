@@ -22,6 +22,13 @@ import Giochi from './pages/Giochi'
 import PropostaGioco from './pages/PropostaGioco'
 import Classifica from './pages/Classifica'
 import InserisciRisultato from './pages/InserisciRisultato'
+import Cronometro from './pages/strumenti/Cronometro'
+import Timer from './pages/strumenti/Timer'
+import Dadi from './pages/strumenti/Dadi'
+import Segnapunti from './pages/strumenti/Segnapunti'
+const ArchivioGiochi = lazy(() => import('./pages/ArchivioGiochi'))
+const Quiz = lazy(() => import('./pages/Quiz'))
+const Tappabuchi = lazy(() => import('./pages/Tappabuchi'))
 const Coordinatore = lazy(() => import('./pages/coord/Coordinatore'))
 const Utenti = lazy(() => import('./pages/coord/Utenti'))
 const ImportUtenti = lazy(() => import('./pages/coord/ImportUtenti'))
@@ -41,6 +48,7 @@ const Squadre = lazy(() => import('./pages/coord/Squadre'))
 const GestioneGiochi = lazy(() => import('./pages/coord/GestioneGiochi'))
 const StoricoClassifica = lazy(() => import('./pages/coord/StoricoClassifica'))
 const GestioneHome = lazy(() => import('./pages/coord/GestioneHome'))
+const GestioneArchivi = lazy(() => import('./pages/coord/GestioneArchivi'))
 
 function Rotte() {
   const { caricamento, sessione, profilo, esci, iscritto, isCoordinatore } = useSessione()
@@ -86,6 +94,13 @@ function Rotte() {
         <Route path="info/giochi/modifica/:giocoId" element={<PropostaGioco />} />
         <Route path="info/classifica" element={<Classifica />} />
         <Route path="info/classifica/risultato" element={<InserisciRisultato />} />
+        <Route path="info/cronometro" element={<Cronometro />} />
+        <Route path="info/timer" element={<Timer />} />
+        <Route path="info/dadi" element={<Dadi />} />
+        <Route path="info/segnapunti" element={<Segnapunti />} />
+        <Route path="info/archivio-giochi" element={<Suspense fallback={<Caricamento />}><ArchivioGiochi /></Suspense>} />
+        <Route path="info/quiz" element={<Suspense fallback={<Caricamento />}><Quiz /></Suspense>} />
+        <Route path="info/tappabuchi" element={<Suspense fallback={<Caricamento />}><Tappabuchi /></Suspense>} />
         <Route path="profilo" element={<Profilo />} />
         <Route path="profilo/iscrizione" element={<Iscrizione />} />
         <Route path="come-installare" element={<ComeInstallare />} />
@@ -109,6 +124,7 @@ function Rotte() {
           <Route path="giochi" element={<GestioneGiochi />} />
           <Route path="classifica" element={<StoricoClassifica />} />
           <Route path="home" element={<GestioneHome />} />
+          <Route path="archivi" element={<GestioneArchivi />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
