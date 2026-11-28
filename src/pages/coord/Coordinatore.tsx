@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom'
-import { Bell, ClipboardCheck, Megaphone, BookUser, CalendarCheck, CalendarDays, ChevronRight, FileUp, Flag, IdCard, ListChecks, Palette, Users, UsersRound } from 'lucide-react'
+import { Dices, Pin, Trophy, Bell, ClipboardCheck, Megaphone, BookUser, CalendarCheck, CalendarDays, ChevronRight, FileUp, Flag, IdCard, ListChecks, Palette, Users, UsersRound } from 'lucide-react'
 
 const voci = [
   { to: '/coord/segnalazioni', label: 'Segnalazioni', sotto: 'Nuove e gestite, note, export', icona: Megaphone },
   { to: '/coord/verifiche', label: 'Verifiche', sotto: 'Medie, commenti, chi manca, domande', icona: ClipboardCheck },
   { to: '/coord/notifiche', label: 'Invia notifica', sotto: 'Avvisi push a tutti o a gruppi', icona: Bell },
   { to: '/coord/presenze', label: 'Presenze', sotto: 'Griglia, totali, chi non ha confermato, export', icona: CalendarCheck },
-  { to: '/coord/iscrizioni', label: 'Iscrizioni', sotto: 'Anagrafica, disponibilità, taglie, export', icona: IdCard },
+  { to: '/coord/giochi', label: 'Giochi', sotto: 'Proposte da approvare, spazi, punti, segnapunti', icona: Dices },
+  { to: '/coord/classifica', label: 'Storico classifica', sotto: 'Chi ha messo i punti, modifica e cancella', icona: Trophy },
+  { to: '/coord/home', label: 'Note in home', sotto: 'Fissate in Oggi, per ruolo, fascia o squadra', icona: Pin },
+  { to: '/coord/iscrizioni', label: 'Iscrizioni', sotto: 'Anagrafica, disponibilità, taglie, note riservate', icona: IdCard },
   { to: '/coord/squadre', label: 'Squadre', sotto: 'Squadre per fascia e animatori assegnati', icona: Flag },
   { to: '/coord/utenti', label: 'Utenti', sotto: 'Animatori, volontari e coordinatori', icona: Users },
   { to: '/coord/import', label: 'Importa utenti', sotto: 'Da file Excel o CSV', icona: FileUp },
@@ -14,7 +17,7 @@ const voci = [
   { to: '/coord/programmi', label: 'Programmi', sotto: 'Schede settimanali', icona: CalendarDays },
   { to: '/coord/laboratori', label: 'Laboratori', sotto: 'Orari, responsabili, animatori assegnati', icona: Palette },
   { to: '/coord/turni', label: 'Turni di servizio', sotto: 'Per giorno e sede, import da Excel/CSV', icona: UsersRound },
-  { to: '/coord/liste', label: 'Liste', sotto: 'Servizi, fasce orarie, categorie delle segnalazioni', icona: ListChecks },
+  { to: '/coord/liste', label: 'Liste', sotto: 'Servizi, fasce orarie, campi da gioco, categorie', icona: ListChecks },
 ]
 
 export default function Coordinatore() {

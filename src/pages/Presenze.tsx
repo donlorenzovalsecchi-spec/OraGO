@@ -104,6 +104,12 @@ export default function Presenze() {
             <span className="sotto">Disponibilità data all'iscrizione: </span>
             <strong>{dispSettimana.length ? dispSettimana.map((f) => f.nome).join(', ') : 'nessuna'}</strong>
           </p>
+          {aperta && dispSettimana.length > 0 && celle && celle.size === 0 && (
+            <button className="pulsante leggero piccolo" style={{ marginTop: 6, paddingLeft: 0 }}
+              onClick={() => setCelle(new Set(giorni.flatMap((g) => dispSettimana.map((f) => chiaveCella(g, f.id)))))}>
+              Parti dalla mia disponibilità
+            </button>
+          )}
         </div>
       )}
       <p className="sotto">Tocca le fasce orarie in cui ci sei.</p>

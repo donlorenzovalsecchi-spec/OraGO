@@ -18,6 +18,10 @@ import Presenze from './pages/Presenze'
 import Laboratori from './pages/Laboratori'
 import Turni from './pages/Turni'
 import Iscrizione from './pages/Iscrizione'
+import Giochi from './pages/Giochi'
+import PropostaGioco from './pages/PropostaGioco'
+import Classifica from './pages/Classifica'
+import InserisciRisultato from './pages/InserisciRisultato'
 const Coordinatore = lazy(() => import('./pages/coord/Coordinatore'))
 const Utenti = lazy(() => import('./pages/coord/Utenti'))
 const ImportUtenti = lazy(() => import('./pages/coord/ImportUtenti'))
@@ -32,6 +36,9 @@ const GestioneVerifiche = lazy(() => import('./pages/coord/GestioneVerifiche'))
 const InviaNotifiche = lazy(() => import('./pages/coord/InviaNotifiche'))
 const Iscrizioni = lazy(() => import('./pages/coord/Iscrizioni'))
 const Squadre = lazy(() => import('./pages/coord/Squadre'))
+const GestioneGiochi = lazy(() => import('./pages/coord/GestioneGiochi'))
+const StoricoClassifica = lazy(() => import('./pages/coord/StoricoClassifica'))
+const GestioneHome = lazy(() => import('./pages/coord/GestioneHome'))
 
 function Rotte() {
   const { caricamento, sessione, profilo, esci, iscritto, isCoordinatore } = useSessione()
@@ -72,6 +79,11 @@ function Rotte() {
         <Route path="info/rubrica" element={<Rubrica />} />
         <Route path="info/laboratori" element={<Laboratori />} />
         <Route path="info/turni" element={<Turni />} />
+        <Route path="info/giochi" element={<Giochi />} />
+        <Route path="info/giochi/proponi/:slotId" element={<PropostaGioco />} />
+        <Route path="info/giochi/modifica/:giocoId" element={<PropostaGioco />} />
+        <Route path="info/classifica" element={<Classifica />} />
+        <Route path="info/classifica/risultato" element={<InserisciRisultato />} />
         <Route path="profilo" element={<Profilo />} />
         <Route path="profilo/iscrizione" element={<Iscrizione />} />
         <Route path="come-installare" element={<ComeInstallare />} />
@@ -90,6 +102,9 @@ function Rotte() {
           <Route path="notifiche" element={<InviaNotifiche />} />
           <Route path="iscrizioni" element={<Iscrizioni />} />
           <Route path="squadre" element={<Squadre />} />
+          <Route path="giochi" element={<GestioneGiochi />} />
+          <Route path="classifica" element={<StoricoClassifica />} />
+          <Route path="home" element={<GestioneHome />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
