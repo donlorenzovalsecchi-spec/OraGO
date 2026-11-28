@@ -52,3 +52,18 @@ export function settimanaCorrente(settimane: Settimana[], iso = oggiISO()): Sett
   const ord = settimane.slice().sort((a, b) => a.numero - b.numero)
   return settimanaDi(ord, iso) ?? ord.find((s) => s.inizio > iso) ?? ord[ord.length - 1]
 }
+
+/** Prima settimana con la scadenza presenze non ancora passata */
+export function settimanaDaConfermare(settimane: Settimana[], adesso = new Date()): Settimana | undefined {
+  return settimane.slice().sort((a, b) => a.numero - b.numero).find((s) => new Date(s.scadenza_presenze) >= adesso)
+}
+
+/** Giorno della settimana 1 = lunedì … 7 = domenica */
+export function giornoDellaSettimana(iso: string): number {
+  const g = new Date(iso + 'T12:00:00Z').getUTCDay()
+  return g === 0 ? 7 : g
+}
+
+export function scadenzaTesto(ts: string): string {
+  return fmt({ weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(ts))
+}

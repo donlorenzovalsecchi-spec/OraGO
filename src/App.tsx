@@ -12,11 +12,18 @@ import Rubrica from './pages/Rubrica'
 import Profilo from './pages/Profilo'
 import ComeInstallare from './pages/ComeInstallare'
 import InArrivo from './pages/InArrivo'
+import Presenze from './pages/Presenze'
+import Laboratori from './pages/Laboratori'
+import Turni from './pages/Turni'
 const Coordinatore = lazy(() => import('./pages/coord/Coordinatore'))
 const Utenti = lazy(() => import('./pages/coord/Utenti'))
 const ImportUtenti = lazy(() => import('./pages/coord/ImportUtenti'))
 const GestioneRubrica = lazy(() => import('./pages/coord/GestioneRubrica'))
 const GestioneProgrammi = lazy(() => import('./pages/coord/GestioneProgrammi'))
+const GestionePresenze = lazy(() => import('./pages/coord/GestionePresenze'))
+const GestioneLaboratori = lazy(() => import('./pages/coord/GestioneLaboratori'))
+const GestioneTurni = lazy(() => import('./pages/coord/GestioneTurni'))
+const Liste = lazy(() => import('./pages/coord/Liste'))
 
 function Rotte() {
   const { caricamento, sessione, profilo, esci } = useSessione()
@@ -40,15 +47,15 @@ function Rotte() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Oggi />} />
-        <Route path="presenze" element={<InArrivo titolo="Presenze" fase="febbraio" />} />
+        <Route path="presenze" element={<Presenze />} />
         <Route path="segnala" element={<InArrivo titolo="Segnalazioni" fase="aprile" />} />
         <Route path="verifica" element={<InArrivo titolo="Verifica" fase="aprile" />} />
         <Route path="avvisi" element={<InArrivo titolo="Avvisi" fase="aprile" />} />
         <Route path="info" element={<Info />} />
         <Route path="info/programmi" element={<Programmi />} />
         <Route path="info/rubrica" element={<Rubrica />} />
-        <Route path="info/laboratori" element={<InArrivo titolo="Laboratori" fase="febbraio" />} />
-        <Route path="info/turni" element={<InArrivo titolo="Turni di servizio" fase="febbraio" />} />
+        <Route path="info/laboratori" element={<Laboratori />} />
+        <Route path="info/turni" element={<Turni />} />
         <Route path="profilo" element={<Profilo />} />
         <Route path="come-installare" element={<ComeInstallare />} />
         <Route path="coord" element={<Suspense fallback={<Caricamento />}><SoloCoordinatore /></Suspense>}>
@@ -57,6 +64,10 @@ function Rotte() {
           <Route path="import" element={<ImportUtenti />} />
           <Route path="rubrica" element={<GestioneRubrica />} />
           <Route path="programmi" element={<GestioneProgrammi />} />
+          <Route path="presenze" element={<GestionePresenze />} />
+          <Route path="laboratori" element={<GestioneLaboratori />} />
+          <Route path="turni" element={<GestioneTurni />} />
+          <Route path="liste" element={<Liste />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

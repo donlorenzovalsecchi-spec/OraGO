@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
-import type { Fascia, Profilo, Settimana } from '../lib/tipi'
+import type { Fascia, FasciaOraria, Profilo, Settimana } from '../lib/tipi'
 
 interface Stato {
   caricamento: boolean
@@ -9,6 +9,7 @@ interface Stato {
   profilo: Profilo | null
   fasce: Fascia[]
   settimane: Settimana[]
+  fasceOrarie: FasciaOraria[]
   isCoordinatore: boolean
   isAdulto: boolean
   ricarica: () => Promise<void>
@@ -22,6 +23,7 @@ export function SessioneProvider({ children }: { children: ReactNode }) {
   const [profilo, setProfilo] = useState<Profilo | null>(null)
   const [fasce, setFasce] = useState<Fascia[]>([])
   const [settimane, setSettimane] = useState<Settimana[]>([])
+  const [fasceOrarie, setFasceOrarie] = useState<FasciaOraria[]>([])
   const [caricamento, setCaricamento] = useState(true)
 
   const carica = useCallback(async (s: Session | null) => {
@@ -30,15 +32,17 @@ export function SessioneProvider({ children }: { children: ReactNode }) {
       setCaricamento(false)
       return
     }
-    const [p, f, w] = await Promise.all([
+    const [p, f, w, o] = await Promise.all([
       supabase.from('profili').select('*').eq('user_id', s.user.id).maybeSingle(),
       supabase.from('fasce').select('*').order('ordine'),
       supabase.from('settimane').select('*').order('numero'),
+      supabase.from('fasce_orarie').select('*').order('ordine'),
     ])
     const pr = (p.data as Profilo | null) ?? null
     setProfilo(pr?.attivo ? pr : null)
     setFasce((f.data as Fascia[]) ?? [])
     setSettimane((w.data as Settimana[]) ?? [])
+    setFasceOrarie((o.data as FasciaOraria[]) ?? [])
     setCaricamento(false)
   }, [])
 
@@ -63,6 +67,7 @@ export function SessioneProvider({ children }: { children: ReactNode }) {
     profilo,
     fasce,
     settimane,
+    fasceOrarie,
     isCoordinatore: profilo?.ruolo === 'coordinatore',
     isAdulto: profilo?.ruolo === 'coordinatore' || profilo?.tipo === 'volontario',
     ricarica: () => carica(sessione),
