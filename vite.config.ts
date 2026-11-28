@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['brand/favicon-48.png', 'brand/apple-touch-icon.png'],
       manifest: {
-        name: 'Oratorio Estivo 2027',
-        short_name: 'Oratorio 2027',
+        name: 'OraGO',
+        short_name: 'OraGO',
         description: "L'app degli animatori e dei volontari dell'Oratorio Estivo 2027 – Pastorale Giovanile Luino",
         lang: 'it',
         start_url: '.',

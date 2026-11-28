@@ -18,7 +18,7 @@ export default function Layout() {
     <div className="app">
       <header className="testata">
         <Logo altezza={32} />
-        <span className="titolo">Oratorio Estivo 2027</span>
+        <span className="titolo">OraGO</span>
         {isCoordinatore && (
           <Link to="/coord" className="icona-btn" aria-label="Area coordinatore">
             <ShieldCheck size={22} />

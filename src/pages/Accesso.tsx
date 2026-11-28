@@ -56,8 +56,8 @@ export default function Accesso() {
       <div className="logo-accesso">
         <Logo completo altezza={120} />
       </div>
-      <h1 style={{ textAlign: 'center' }}>Oratorio Estivo 2027</h1>
-      <p className="sotto" style={{ textAlign: 'center', marginBottom: 20 }}>L'app degli animatori e dei volontari</p>
+      <h1 style={{ textAlign: 'center' }}>OraGO</h1>
+      <p className="sotto" style={{ textAlign: 'center', marginBottom: 20 }}>Oratorio Estivo 2027 · l'app di animatori e volontari</p>
 
       <div className="schede-giorni" role="tablist" aria-label="Modo di accesso" style={{ justifyContent: 'center' }}>
         <button role="tab" aria-selected={modo === 'codice'} aria-pressed={modo === 'codice'} onClick={() => cambiaModo('codice')}>Codice via email</button>
