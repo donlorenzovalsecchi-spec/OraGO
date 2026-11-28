@@ -42,7 +42,11 @@ self.addEventListener('message', (e) => {
 self.addEventListener('push', (e) => {
   let d: { titolo?: string; testo?: string; link?: string | null; id?: string } = {}
   try { d = e.data?.json() ?? {} } catch { d = { testo: e.data?.text() } }
-  e.waitUntil(
+  // Se l'app è aperta le mandiamo anche la notifica, che la mostra come banner in alto
+  const avvisaApp = self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then((lista) => lista.forEach((c) => c.postMessage({ type: 'notifica', titolo: d.titolo || 'OraGO', testo: d.testo ?? '', link: d.link || '/avvisi' })))
+  e.waitUntil(Promise.all([
+    avvisaApp,
     self.registration.showNotification(d.titolo || 'OraGO', {
       body: d.testo ?? '',
       icon: 'brand/icon-192.png',
@@ -55,7 +59,7 @@ self.addEventListener('push', (e) => {
       timestamp: Date.now(),
       data: { link: d.link || '/avvisi' },
     } as NotificationOptions & { renotify: boolean; vibrate: number[]; timestamp: number }),
-  )
+  ]))
 })
 
 self.addEventListener('notificationclick', (e) => {

@@ -368,3 +368,17 @@ fieldset .schede-giorni { flex-wrap: wrap; }
    Cambia solo lo sfondo centrale (verde acqua chiaro): si capisce subito che non si è
    nelle funzioni normali. Testata, pulsanti e link restano come nel resto dell'app. */
 .app.area-coord { background: #e3f4ef; }
+
+/* Banner di una notifica arrivata con l'app aperta */
+.banner-notifica {
+  position: fixed; z-index: 150; left: var(--spazio); right: var(--spazio); max-width: 608px; margin: 0 auto;
+  top: calc(env(safe-area-inset-top) + 8px);
+  display: flex; align-items: flex-start; gap: 4px; padding: 10px 6px 10px 14px;
+  background: var(--superficie); color: var(--inchiostro); border: 1px solid var(--bordo); border-left: 4px solid var(--accento);
+  border-radius: var(--raggio); box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  animation: scendi 0.2s ease-out;
+}
+.banner-corpo { flex: 1; display: flex; gap: 10px; align-items: flex-start; background: none; border: 0; padding: 4px 0; text-align: left; color: inherit; cursor: pointer; min-width: 0; }
+.banner-corpo svg { flex: none; margin-top: 2px; color: var(--accento-testo); }
+.banner-testo { display: block; color: var(--testo-2); font-size: 0.92rem; overflow-wrap: anywhere; }
+@keyframes scendi { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }

@@ -29,9 +29,10 @@ export default function AttivaNotifiche({ compatta, onAttivate }: { compatta?: b
     setInvio(true)
     setMsg(null)
     try {
-      await attivaNotifiche()
+      const r = await attivaNotifiche()
       setAttive(true)
-      setMsg({ tipo: 'ok', testo: 'Notifiche attive! Dovresti ricevere subito una notifica di prova.' })
+      if (r.falliti > 0 && r.dispositivi === 0) setMsg({ tipo: 'errore', testo: 'Il servizio notifiche del telefono ha rifiutato l\'invio. Disattiva e riattiva le notifiche; se continua, avvisa il coordinatore.' })
+      else setMsg({ tipo: 'ok', testo: 'Notifiche attive! Dovresti ricevere subito una notifica di prova.' })
       onAttivate?.()
     } catch (e) {
       setMsg({ tipo: 'errore', testo: messaggioErrore(e) })
@@ -54,7 +55,10 @@ export default function AttivaNotifiche({ compatta, onAttivate }: { compatta?: b
       {attive ? (
         <>
           <p>Le notifiche sono attive su questo telefono.</p>
-          <button className="pulsante leggero piccolo" onClick={disattiva} disabled={invio}><BellOff size={18} aria-hidden /> Disattiva</button>
+          <div className="fila-pulsanti">
+            <button className="pulsante secondario piccolo" onClick={attiva} disabled={invio}><Bell size={18} aria-hidden /> {invio ? 'Invio…' : 'Manda una prova'}</button>
+            <button className="pulsante leggero piccolo" onClick={disattiva} disabled={invio}><BellOff size={18} aria-hidden /> Disattiva</button>
+          </div>
         </>
       ) : (
         <>
