@@ -335,3 +335,20 @@ details.gioco summary { cursor: pointer; min-height: 32px; }
 .risposta-quiz { font-size: 1.2rem; font-weight: 800; color: var(--accento-testo); background: var(--accento-tenue); border-radius: 12px; padding: 12px; margin: 0; }
 .voce-scelta { width: 100%; text-align: left; background: none; border: 0; padding: 6px 0; min-height: 44px; flex-wrap: wrap; color: inherit; font: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .rotola .dado, .strumento.finito { animation: none; } }
+
+/* Sorteggio: squadra estratta */
+.estratta { color: #fff; text-align: center; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px; animation: compari 300ms ease-out; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.estratta strong { font-size: 2.4rem; line-height: 1.1; }
+@keyframes compari { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .estratta { animation: none; } }
+
+/* Materiale come checklist */
+.checklist-materiale { list-style: none; padding: 0; margin: 0 0 8px; }
+.checklist-materiale li label { display: flex; gap: 10px; align-items: flex-start; min-height: 40px; padding: 6px 0; cursor: pointer; }
+.checklist-materiale input { width: 22px; height: 22px; margin-top: 1px; flex: none; }
+.checklist-materiale .fatto span { text-decoration: line-through; color: var(--testo-2); }
+
+/* Oggi: tasto per le urgenze e pensiero del giorno */
+.chiama-urgenza { display: flex; width: 100%; justify-content: center; gap: 8px; background: var(--urgente); border-color: var(--urgente); color: #fff; margin-bottom: 12px; min-height: 48px; text-decoration: none; }
+.chiama-urgenza:hover { background: var(--urgente-testo); }
+.pensiero { background: var(--sole-tenue); border-color: var(--sole); }

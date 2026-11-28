@@ -1,3 +1,4 @@
+import ChecklistMateriale from '../components/ChecklistMateriale'
 import { useEffect, useMemo, useState } from 'react'
 import { Shuffle, Timer } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -14,7 +15,7 @@ function Prova({ p }: { p: Voce }) {
     <>
       <p className="sotto" style={{ marginTop: 0 }}>{[p.tipo, PER.find((x) => x.valore === p.per)?.nome, `${p.durata_min} min`, testoEta(p)].join(' · ')}</p>
       <p className="a-capo">{String(p.descrizione)}</p>
-      {p.materiale && <p><strong>Materiale.</strong> {String(p.materiale)}</p>}
+      <ChecklistMateriale id={`prova-${p.id}`} testo={p.materiale as string | null} />
     </>
   )
 }

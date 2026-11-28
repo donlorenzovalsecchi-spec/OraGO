@@ -26,6 +26,7 @@ import Cronometro from './pages/strumenti/Cronometro'
 import Timer from './pages/strumenti/Timer'
 import Dadi from './pages/strumenti/Dadi'
 import Segnapunti from './pages/strumenti/Segnapunti'
+import Sorteggio from './pages/strumenti/Sorteggio'
 const ArchivioGiochi = lazy(() => import('./pages/ArchivioGiochi'))
 const Quiz = lazy(() => import('./pages/Quiz'))
 const Tappabuchi = lazy(() => import('./pages/Tappabuchi'))
@@ -49,6 +50,7 @@ const GestioneGiochi = lazy(() => import('./pages/coord/GestioneGiochi'))
 const StoricoClassifica = lazy(() => import('./pages/coord/StoricoClassifica'))
 const GestioneHome = lazy(() => import('./pages/coord/GestioneHome'))
 const GestioneArchivi = lazy(() => import('./pages/coord/GestioneArchivi'))
+const GestionePensieri = lazy(() => import('./pages/coord/GestionePensieri'))
 
 function Rotte() {
   const { caricamento, sessione, profilo, esci, iscritto, isCoordinatore } = useSessione()
@@ -98,6 +100,7 @@ function Rotte() {
         <Route path="info/timer" element={<Timer />} />
         <Route path="info/dadi" element={<Dadi />} />
         <Route path="info/segnapunti" element={<Segnapunti />} />
+        <Route path="info/sorteggio" element={<Sorteggio />} />
         <Route path="info/archivio-giochi" element={<Suspense fallback={<Caricamento />}><ArchivioGiochi /></Suspense>} />
         <Route path="info/quiz" element={<Suspense fallback={<Caricamento />}><Quiz /></Suspense>} />
         <Route path="info/tappabuchi" element={<Suspense fallback={<Caricamento />}><Tappabuchi /></Suspense>} />
@@ -125,6 +128,7 @@ function Rotte() {
           <Route path="classifica" element={<StoricoClassifica />} />
           <Route path="home" element={<GestioneHome />} />
           <Route path="archivi" element={<GestioneArchivi />} />
+          <Route path="pensieri" element={<GestionePensieri />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

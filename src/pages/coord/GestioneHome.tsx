@@ -6,6 +6,7 @@ import { messaggioErrore } from '../../lib/errori'
 import { dataIt } from '../../lib/esporta'
 import { RUOLI_DESTINATARI, type ContenutoHome, type RuoloDestinatario, type Squadra } from '../../lib/tipi'
 import { Caricamento, Messaggio } from '../../components/Comuni'
+import NumeroEmergenza from '../../components/NumeroEmergenza'
 
 const vuoto = { titolo: '', testo: '', link: '', fascia: '', squadra: '', ruoli: [] as RuoloDestinatario[], dal: '', al: '', avvisa: true }
 
@@ -73,7 +74,8 @@ export default function GestioneHome() {
   return (
     <>
       <h1>Note in home</h1>
-      <p className="sotto">Compaiono in cima alla pagina Oggi solo alle persone che scegli. Chi non è tra i destinatari non le riceve nemmeno sul telefono.</p>
+      <NumeroEmergenza />
+      <p className="sotto">Le note compaiono in cima alla pagina Oggi solo alle persone che scegli. Chi non è tra i destinatari non le riceve nemmeno sul telefono.</p>
       <Messaggio tipo="errore">{errore}</Messaggio>
       <Messaggio tipo="ok">{esito}</Messaggio>
       <form className="scheda" onSubmit={aggiungi}>
