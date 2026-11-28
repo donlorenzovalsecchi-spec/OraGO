@@ -188,6 +188,7 @@ export interface Punteggio {
   annullato: boolean
   modificato_il: string | null
   modificato_da: string | null
+  categoria: 'giochi' | 'buone_azioni'
 }
 export interface StoricoPunteggio {
   id: number

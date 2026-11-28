@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Download, History, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { useSessione } from '../../context/Sessione'
 import { supabase } from '../../lib/supabase'
-import { calcolaClassifica, caricaPunteggi } from '../../lib/giochi'
+import { calcolaClassifica, caricaPunteggi, PREMIO_BUONE_AZIONI, settimaneFinite, vincitoriBuoneAzioni } from '../../lib/giochi'
 import { caricaNomi, nomeCompleto } from '../../lib/nomi'
 import { dataOra, giornoBreve } from '../../lib/date'
 import { dataIt, scaricaCsv } from '../../lib/esporta'
@@ -14,7 +14,7 @@ const AZIONI = { inserito: 'Inserito', modificato: 'Modificato', annullato: 'Can
 
 /** Coordinatore: tutti i punteggi con chi li ha messi, modifica, cancellazione e storico */
 export default function StoricoClassifica() {
-  const { fasce, profilo } = useSessione()
+  const { fasce, profilo, settimane } = useSessione()
   const [fascia, setFascia] = useState(profilo?.fascia_id ?? fasce[0]?.id ?? 0)
   const [squadre, setSquadre] = useState<Squadra[]>([])
   const [punteggi, setPunteggi] = useState<Punteggio[] | null>(null)
@@ -54,13 +54,15 @@ export default function StoricoClassifica() {
 
   function esporta() {
     if (!punteggi) return
-    scaricaCsv('punteggi.csv', [['Giorno', 'Gioco', 'Squadra', 'Posizione', 'Punti', 'Motivo', 'Inserito da', 'Inserito il', 'Stato'],
-      ...punteggi.map((p) => [dataIt(p.giorno), p.nome_gioco, nomeSq(p.squadra_id), p.posizione ?? '', p.punti, p.motivo, chi(p.inserito_da), dataOra(p.created_at),
+    scaricaCsv('punteggi.csv', [['Giorno', 'Classifica', 'Gioco', 'Squadra', 'Posizione', 'Punti', 'Motivo', 'Inserito da', 'Inserito il', 'Stato'],
+      ...punteggi.map((p) => [dataIt(p.giorno), p.categoria === 'buone_azioni' ? 'Buone azioni' : 'Giochi', p.nome_gioco, nomeSq(p.squadra_id), p.posizione ?? '', p.punti, p.motivo, chi(p.inserito_da), dataOra(p.created_at),
         p.annullato ? 'Cancellato' : p.modificato_il ? `Modificato da ${chi(p.modificato_da)}` : 'Valido'])])
   }
 
   if (!punteggi) return <Caricamento />
-  const classifica = calcolaClassifica(squadre.filter((s) => s.attiva), punteggi)
+  const attive = squadre.filter((s) => s.attiva)
+  const classifica = calcolaClassifica(attive, punteggi, settimane)
+  const premi = settimaneFinite(settimane).map((s) => ({ s, vincitori: vincitoriBuoneAzioni(attive, punteggi, s) }))
 
   return (
     <>
@@ -74,6 +76,9 @@ export default function StoricoClassifica() {
       <Messaggio tipo="errore">{errore}</Messaggio>
       <div className="scheda">
         <p style={{ margin: 0 }}>{classifica.map((r) => `${r.posizione}º ${r.squadra.nome} ${r.punti}`).join(' · ') || 'Nessuna squadra.'}</p>
+        {premi.length > 0 && (
+          <p className="sotto" style={{ margin: '8px 0 0' }}>Premi buone azioni (+{PREMIO_BUONE_AZIONI}): {premi.map(({ s, vincitori }) => `sett. ${s.numero} ${vincitori.map(nomeSq).join(' e ') || 'nessuno'}`).join(' · ')}</p>
+        )}
         <button className="pulsante secondario piccolo" style={{ marginTop: 10 }} onClick={esporta}><Download size={18} aria-hidden /> Esporta CSV</button>
       </div>
       <ul className="lista scheda" style={{ padding: '4px var(--spazio)' }}>
@@ -83,7 +88,7 @@ export default function StoricoClassifica() {
           return (
             <li key={p.id}>
               <div className={p.annullato ? 'annullato' : ''}>
-                <strong>{nomeSq(p.squadra_id)}</strong> {p.punti > 0 ? '+' : ''}{p.punti} · {p.nome_gioco}{p.posizione ? ` (${p.posizione}º)` : ''}
+                <strong>{nomeSq(p.squadra_id)}</strong> {p.punti > 0 ? '+' : ''}{p.punti} · {p.nome_gioco}{p.categoria === 'buone_azioni' ? ' (buone azioni)' : ''}{p.posizione ? ` (${p.posizione}º)` : ''}
                 <span className="sotto" style={{ display: 'block' }}>{giornoBreve(p.giorno)} · messo da {chi(p.inserito_da)}{p.motivo ? ` · ${p.motivo}` : ''}{p.modificato_il ? ` · modificato da ${chi(p.modificato_da)}` : ''}</span>
               </div>
               <div className="fila-pulsanti" style={{ marginTop: 6, alignItems: 'center' }}>
