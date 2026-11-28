@@ -277,3 +277,19 @@ table.tabella { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
   .locandina-sotto, .locandina-url { color: #333; }
   .locandina-passi { font-size: 1.1rem; max-width: 15cm; }
 }
+/* ---------- Giochi e classifica ---------- */
+details.gioco { border-top: 1px solid var(--bordo); padding: 10px 0; }
+details.gioco:first-of-type { border-top: 0; }
+details.gioco summary { cursor: pointer; min-height: 32px; }
+.gioco-corpo { padding: 8px 0 0 4px; }
+.gioco-corpo p { margin: 0 0 8px; }
+.slot-ora { font-weight: 800; font-variant-numeric: tabular-nums; }
+.classifica { list-style: none; margin: 0; padding: 0; }
+.classifica li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--bordo); }
+.classifica li:last-child { border-bottom: 0; }
+.classifica .pos { width: 36px; height: 36px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; background: var(--accento-tenue); color: var(--accento-testo); flex: none; }
+.classifica .pos.primo { background: var(--sole); color: #111827; }
+.classifica .punti { font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.pallino { width: 14px; height: 14px; border-radius: 999px; display: inline-block; flex: none; }
+.annullato { text-decoration: line-through; opacity: 0.6; }
+.scheda.fissato { border-left: 4px solid var(--accento); }

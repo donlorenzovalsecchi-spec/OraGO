@@ -17,6 +17,11 @@ import Avvisi from './pages/Avvisi'
 import Presenze from './pages/Presenze'
 import Laboratori from './pages/Laboratori'
 import Turni from './pages/Turni'
+import Iscrizione from './pages/Iscrizione'
+import Giochi from './pages/Giochi'
+import PropostaGioco from './pages/PropostaGioco'
+import Classifica from './pages/Classifica'
+import InserisciRisultato from './pages/InserisciRisultato'
 const Coordinatore = lazy(() => import('./pages/coord/Coordinatore'))
 const Utenti = lazy(() => import('./pages/coord/Utenti'))
 const ImportUtenti = lazy(() => import('./pages/coord/ImportUtenti'))
@@ -31,9 +36,14 @@ const GestioneVerifiche = lazy(() => import('./pages/coord/GestioneVerifiche'))
 const InviaNotifiche = lazy(() => import('./pages/coord/InviaNotifiche'))
 const CondividiApp = lazy(() => import('./pages/coord/CondividiApp'))
 const Chiusura = lazy(() => import('./pages/coord/Chiusura'))
+const Iscrizioni = lazy(() => import('./pages/coord/Iscrizioni'))
+const Squadre = lazy(() => import('./pages/coord/Squadre'))
+const GestioneGiochi = lazy(() => import('./pages/coord/GestioneGiochi'))
+const StoricoClassifica = lazy(() => import('./pages/coord/StoricoClassifica'))
+const GestioneHome = lazy(() => import('./pages/coord/GestioneHome'))
 
 function Rotte() {
-  const { caricamento, sessione, profilo, esci } = useSessione()
+  const { caricamento, sessione, profilo, esci, iscritto, isCoordinatore } = useSessione()
   if (caricamento) return <Caricamento />
   if (!sessione)
     return (
@@ -50,6 +60,14 @@ function Rotte() {
         <button className="pulsante pieno" onClick={esci}>Esci</button>
       </div>
     )
+  // Primo accesso: l'iscrizione è obbligatoria (i coordinatori possono farla dal Profilo)
+  if (!iscritto && !isCoordinatore)
+    return (
+      <Routes>
+        <Route path="/come-installare" element={<div className="contenuto"><ComeInstallare /></div>} />
+        <Route path="*" element={<div className="contenuto" style={{ paddingBottom: 32 }}><Iscrizione primoAccesso /></div>} />
+      </Routes>
+    )
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -63,7 +81,13 @@ function Rotte() {
         <Route path="info/rubrica" element={<Rubrica />} />
         <Route path="info/laboratori" element={<Laboratori />} />
         <Route path="info/turni" element={<Turni />} />
+        <Route path="info/giochi" element={<Giochi />} />
+        <Route path="info/giochi/proponi/:slotId" element={<PropostaGioco />} />
+        <Route path="info/giochi/modifica/:giocoId" element={<PropostaGioco />} />
+        <Route path="info/classifica" element={<Classifica />} />
+        <Route path="info/classifica/risultato" element={<InserisciRisultato />} />
         <Route path="profilo" element={<Profilo />} />
+        <Route path="profilo/iscrizione" element={<Iscrizione />} />
         <Route path="come-installare" element={<ComeInstallare />} />
         <Route path="coord" element={<Suspense fallback={<Caricamento />}><SoloCoordinatore /></Suspense>}>
           <Route index element={<Coordinatore />} />
@@ -80,6 +104,11 @@ function Rotte() {
           <Route path="notifiche" element={<InviaNotifiche />} />
           <Route path="condividi" element={<CondividiApp />} />
           <Route path="chiusura" element={<Chiusura />} />
+          <Route path="iscrizioni" element={<Iscrizioni />} />
+          <Route path="squadre" element={<Squadre />} />
+          <Route path="giochi" element={<GestioneGiochi />} />
+          <Route path="classifica" element={<StoricoClassifica />} />
+          <Route path="home" element={<GestioneHome />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

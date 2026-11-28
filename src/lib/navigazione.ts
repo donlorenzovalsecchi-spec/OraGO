@@ -9,6 +9,7 @@ export function isAnnidata(percorso: string) {
 
 /** Pagina "genitore": /info/rubrica → /info, /coord/utenti → /coord, /profilo → / */
 export function paginaGenitore(percorso: string) {
+  if (percorso.startsWith('/info/giochi/')) return '/info/giochi'
   const pezzi = percorso.split('/').filter(Boolean)
   if (pezzi.length <= 1) return '/'
   return '/' + pezzi.slice(0, -1).join('/')
@@ -18,11 +19,20 @@ export function paginaGenitore(percorso: string) {
 const TITOLI: Record<string, string> = {
   '/avvisi': 'Avvisi',
   '/profilo': 'Il mio profilo',
+  '/profilo/iscrizione': 'La mia iscrizione',
+  '/coord/iscrizioni': 'Iscrizioni',
+  '/coord/squadre': 'Squadre',
   '/come-installare': 'Come installare',
   '/info/programmi': 'Programmi',
   '/info/rubrica': 'Rubrica',
   '/info/laboratori': 'Laboratori',
   '/info/turni': 'Turni',
+  '/info/giochi': 'Giochi',
+  '/info/classifica': 'Classifica',
+  '/info/classifica/risultato': 'Inserisci punteggi',
+  '/coord/giochi': 'Gestione giochi',
+  '/coord/classifica': 'Storico classifica',
+  '/coord/home': 'Note in home',
   '/coord': 'Area coordinatore',
   '/coord/utenti': 'Utenti',
   '/coord/import': 'Importa utenti',
@@ -40,6 +50,8 @@ const TITOLI: Record<string, string> = {
 }
 
 export function titoloPagina(percorso: string) {
+  if (percorso.startsWith('/info/giochi/proponi')) return 'Proponi un gioco'
+  if (percorso.startsWith('/info/giochi/modifica')) return 'Modifica il gioco'
   return TITOLI[percorso] ?? 'OraGO'
 }
 

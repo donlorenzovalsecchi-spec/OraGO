@@ -28,5 +28,8 @@ Usale sempre: `oratorio-design` (UI), `supabase-db` (database), `nuovo-modulo` (
 - [x] Navigazione: tasto indietro in testata nelle pagine annidate (`src/lib/navigazione.ts`), indietro del telefono e scorrimento dal bordo su iPhone.
 - [x] Foto: "Scatta foto" (fotocamera del telefono) o "Dalla galleria", nel profilo e in Area coordinatore › Utenti (`SceltaFoto`).
 - [x] Preparazione fasi 4–6: Area coordinatore › Condividi l'app (QR code e locandina A4 stampabile) e › Chiusura (export presenze, totali per persona, verifiche senza nomi; cancellazione foto via Storage API e poi `chiusura_cancella_dati('CANCELLA')`, solo dopo la chiusura della verifica finale).
+- [x] Iscrizione al primo accesso (`anagrafiche`, `disponibilita`, pagina `Iscrizione`) obbligatoria per animatori e volontari; disponibilità mostrata in Presenze; Area coordinatore › Iscrizioni e › Squadre (`squadre`, `squadre_animatori`).
+- [x] Giochi e classifica: slot del coordinatore, proposte degli animatori con approvazione (campo libero controllato nel DB), tipi di gioco con punti, classifica per fascia con parimerito (1, 1, 3), penalità/bonus, segnapunti autorizzati, storico (`punteggi_storico`). Giochi approvati nel programma.
+- [x] Home: note fissate dal coordinatore per ruolo, fascia e squadra (RLS `contenuto_per`), impegni del giorno (giochi, laboratori, servizi), scheda "Prima volta?" chiudibile. Note riservate dei coordinatori sugli animatori (`note_animatori`).
 - [ ] Fase 4 – Prova (maggio): test con 5–6 animatori e 2–3 volontari secondo la guida alla prova, riattivazione Supabase.
 - [ ] Fase 5 – Avvio (entro il 2 giugno 2027) · Fase 6 – Chiusura e cancellazione dati (entro il 30/09/2027).

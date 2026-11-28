@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
-import { BookUser, CalendarDays, ChevronRight, Palette, Smartphone, Users } from 'lucide-react'
+import { BookUser, CalendarDays, ChevronRight, Dices, Palette, Smartphone, Trophy, Users } from 'lucide-react'
 
 const voci = [
   { to: '/info/programmi', label: 'Programmi settimanali', icona: CalendarDays },
+  { to: '/info/classifica', label: 'Classifica delle squadre', icona: Trophy },
+  { to: '/info/giochi', label: 'Giochi: proponi e consulta', icona: Dices },
   { to: '/info/laboratori', label: 'Laboratori', icona: Palette },
   { to: '/info/turni', label: 'Turni di servizio', icona: Users },
   { to: '/info/rubrica', label: 'Rubrica dei responsabili', icona: BookUser },

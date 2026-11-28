@@ -6,6 +6,8 @@ import { dataOra, giornoBreve, giorniSettimana, scadenzaTesto, settimanaCorrente
 import { messaggioErrore } from '../lib/errori'
 import type { Conferma } from '../lib/tipi'
 import { Caricamento, Messaggio } from '../components/Comuni'
+import { supabase } from '../lib/supabase'
+import type { Disponibilita } from '../lib/tipi'
 
 export default function Presenze() {
   const { settimane, fasceOrarie, profilo } = useSessione()
@@ -18,6 +20,13 @@ export default function Presenze() {
   const [conferma, setConferma] = useState<Conferma | null>(null)
   const [msg, setMsg] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
   const [invio, setInvio] = useState(false)
+  const [disp, setDisp] = useState<Disponibilita[] | null>(null)
+  useEffect(() => {
+    if (!profilo) return
+    supabase.from('disponibilita').select('profilo_id, settimana, fascia_oraria_id').eq('profilo_id', profilo.id)
+      .then(({ data }) => setDisp((data as Disponibilita[]) ?? []))
+  }, [profilo])
+  const dispSettimana = fo.filter((f) => disp?.some((d) => d.settimana === numero && d.fascia_oraria_id === f.id))
   const aperta = settimana ? new Date(settimana.scadenza_presenze) >= new Date() : false
 
   useEffect(() => {
@@ -89,6 +98,20 @@ export default function Presenze() {
         </Messaggio>
       )}
 
+      {disp && (
+        <div className="scheda" style={{ padding: '10px var(--spazio)' }}>
+          <p style={{ margin: 0 }}>
+            <span className="sotto">Disponibilità data all'iscrizione: </span>
+            <strong>{dispSettimana.length ? dispSettimana.map((f) => f.nome).join(', ') : 'nessuna'}</strong>
+          </p>
+          {aperta && dispSettimana.length > 0 && celle && celle.size === 0 && (
+            <button className="pulsante leggero piccolo" style={{ marginTop: 6, paddingLeft: 0 }}
+              onClick={() => setCelle(new Set(giorni.flatMap((g) => dispSettimana.map((f) => chiaveCella(g, f.id)))))}>
+              Parti dalla mia disponibilità
+            </button>
+          )}
+        </div>
+      )}
       <p className="sotto">Tocca le fasce orarie in cui ci sei.</p>
       {!celle ? <Caricamento /> : (
         <div className="scheda">

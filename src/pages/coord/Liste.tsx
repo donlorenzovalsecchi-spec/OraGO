@@ -8,7 +8,7 @@ import { Caricamento, Messaggio } from '../../components/Comuni'
 interface Voce { id: number; nome: string; ordine: number; attivo?: boolean; attiva?: boolean }
 
 /** Gestione di una lista semplice: aggiungi, rinomina, ordina, disattiva */
-function ListaModificabile({ tabella, titolo, campoAttivo, onCambio }: { tabella: 'servizi' | 'fasce_orarie' | 'categorie_segnalazione'; titolo: string; campoAttivo: 'attivo' | 'attiva'; onCambio?: () => void }) {
+function ListaModificabile({ tabella, titolo, campoAttivo, onCambio }: { tabella: 'servizi' | 'fasce_orarie' | 'categorie_segnalazione' | 'campi'; titolo: string; campoAttivo: 'attivo' | 'attiva'; onCambio?: () => void }) {
   const [voci, setVoci] = useState<Voce[] | null>(null)
   const [nuova, setNuova] = useState('')
   const [errore, setErrore] = useState('')
@@ -63,6 +63,7 @@ export default function Liste() {
       <p className="sotto">Le voci disattivate restano nei dati già inseriti ma non si possono più scegliere.</p>
       <ListaModificabile tabella="servizi" titolo="Servizi dei turni" campoAttivo="attivo" />
       <ListaModificabile tabella="fasce_orarie" titolo="Fasce orarie" campoAttivo="attiva" onCambio={ricarica} />
+      <ListaModificabile tabella="campi" titolo="Campi da gioco" campoAttivo="attivo" />
       <ListaModificabile tabella="categorie_segnalazione" titolo="Categorie delle segnalazioni" campoAttivo="attiva" />
       <p className="sotto">"Buone azioni" è visibile solo a volontari e coordinatori.</p>
     </>

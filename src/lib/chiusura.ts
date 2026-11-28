@@ -117,3 +117,26 @@ export async function cancellaDati(conferma: string): Promise<EsitoCancellazione
   if (error) throw error
   return data as EsitoCancellazione
 }
+
+/** Note riservate dei coordinatori, per la verifica personale con chi la vorrà fare */
+export async function esportaNote() {
+  const [note, profili] = await Promise.all([
+    tutte<{ profilo_id: string; autore_id: string | null; testo: string; created_at: string }>('note_animatori', 'id, profilo_id, autore_id, testo, created_at'),
+    tutte<Profilo>('profili', 'id, nome, cognome'),
+  ])
+  const p = new Map(profili.map((x) => [x.id, x]))
+  const righe = note
+    .sort((a, b) => (p.get(a.profilo_id)?.cognome ?? '').localeCompare(p.get(b.profilo_id)?.cognome ?? '') || a.created_at.localeCompare(b.created_at))
+    .map((n) => [p.get(n.profilo_id)?.cognome, p.get(n.profilo_id)?.nome, dataIt(n.created_at.slice(0, 10)),
+      n.autore_id ? `${p.get(n.autore_id)?.nome ?? ''} ${p.get(n.autore_id)?.cognome ?? ''}`.trim() : '', n.testo])
+  scaricaCsv('orago-note-coordinatori-2027.csv', [['Cognome', 'Nome', 'Data', 'Scritta da', 'Nota'], ...righe])
+  return righe.length
+}
+
+export interface EsitoAzzeramento { presenze: number; turni: number; giochi: number; punteggi: number }
+
+export async function azzeraAttivita(conferma: string): Promise<EsitoAzzeramento> {
+  const { data, error } = await supabase.rpc('chiusura_azzera_attivita', { conferma })
+  if (error) throw error
+  return data as EsitoAzzeramento
+}
