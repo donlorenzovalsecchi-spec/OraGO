@@ -104,8 +104,7 @@ export function Logo({ altezza = 32, completo = false }: { altezza?: number; com
   const nome = completo ? 'logo-completo' : 'simbolo'
   return (
     <>
-      <img className="logo-chiaro" src={`${base}brand/${nome}-nero.png`} alt="Pastorale Giovanile – Decanato di Luino" style={{ height: altezza, width: 'auto' }} />
-      <img className="logo-scuro" src={`${base}brand/${nome}-bianco.png`} alt="" aria-hidden style={{ height: altezza, width: 'auto' }} />
+      <img src={`${base}brand/${nome}-nero.png`} alt="Pastorale Giovanile – Decanato di Luino" style={{ height: altezza, width: 'auto' }} />
     </>
   )
 }

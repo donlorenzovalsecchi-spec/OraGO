@@ -10,6 +10,8 @@ Stile pulito e moderno, vicino alle app che usa un adolescente, ma sobrio. Mobil
 ## Token (src/index.css)
 Usa sempre le variabili CSS, mai colori scritti a mano nei componenti.
 
+**L'app è sempre in modalità chiara**, qualunque sia l'impostazione del telefono (decisione di Don Lorenzo): niente `prefers-color-scheme: dark`. La colonna «Scuro» qui sotto è solo storica. L'Area coordinatore cambia solo lo sfondo centrale (`.app.area-coord`, verde acqua chiaro); testata, pulsanti e link restano blu.
+
 | Variabile | Chiaro | Scuro | Uso |
 |---|---|---|---|
 | `--inchiostro` | #111827 | #F1F5F9 | testi |
@@ -32,7 +34,7 @@ Font: Plus Jakarta Sans (Google Fonts), testo base 16 px, titoli 800.
 - `<Avatar>`, `<Messaggio tipo>`, `<Dialogo>` (foglio dal basso), `<Caricamento>`
 - Barra in basso, 5 voci: Oggi · Presenze · Segnala · Info · Verifica. Non aggiungere voci: le nuove sezioni vanno in Info o nell'area coordinatore.
 - Icone: solo `lucide-react`, tratto 1.8–2, dimensione 18–24.
-- Logo: `<Logo />` (simbolo) o `<Logo completo />`; nero in chiaro, bianco in scuro (lo gestisce il componente).
+- Logo: `<Logo />` (simbolo) o `<Logo completo />`; sempre nero.
 
 ## Tono dei testi
 - Si dà del tu agli utenti, frasi brevi e concrete. Es. "Conferma le presenze entro mercoledì".
@@ -42,4 +44,4 @@ Font: Plus Jakarta Sans (Google Fonts), testo base 16 px, titoli 800.
 - Nessun nome di bambini nei testi di esempio.
 
 ## Movimento e accessibilità
-Transizioni ≤ 200 ms, rispettare `prefers-reduced-motion`. Contrasto WCAG AA (4,5:1), focus visibile, target ≥ 44 px, modalità chiara e scura sempre provate.
+Transizioni ≤ 200 ms, rispettare `prefers-reduced-motion`. Contrasto WCAG AA (4,5:1), focus visibile, target ≥ 44 px, solo modalità chiara.

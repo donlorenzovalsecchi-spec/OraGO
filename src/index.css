@@ -25,44 +25,15 @@
   --ombra: 0 1px 2px rgb(17 24 39 / 0.06), 0 4px 12px rgb(17 24 39 / 0.06);
   --spazio: 16px;
   --barra-h: 64px;
-  --barra-stato: #ffffff;
 
   --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --inchiostro: #f1f5f9;
-    --testo-2: #94a3b8;
-    --sfondo: #0b1220;
-    --superficie: #111a2e;
-    --bordo: #1f2a44;
-    --accento: #2563eb;
-    --accento-scuro: #1d4ed8;
-    --accento-tenue: #172554;
-    --accento-testo: #93c5fd;
-    --sole-tenue: #3b2a06;
-    --urgente-tenue: #3f1010;
-    --urgente-testo: #fca5a5;
-    --ok-testo: #86efac;
-    --ombra: 0 1px 2px rgb(0 0 0 / 0.4);
-    --barra-stato: #0b1220;
-    color-scheme: dark;
-  }
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 html { background: var(--sfondo); }
 body { padding-top: env(safe-area-inset-top); }
-/* App installata su iPhone in modo scuro: la barra di stato è trasparente (black-translucent,
-   impostata in index.html), quindi la fascia in alto la colora l'app. In modo chiaro e nel
-   browser la fascia è alta 0 e resta la barra bianca di iOS. */
-body::before {
-  content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  height: env(safe-area-inset-top); background: var(--barra-stato); pointer-events: none;
-}
 body {
   font-family: var(--font);
   font-size: 16px;
@@ -204,12 +175,6 @@ table.tabella { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 
 .centrato { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 24px var(--spazio); max-width: 440px; margin: 0 auto; }
 .logo-accesso { display: flex; justify-content: center; margin: 0 auto 24px; }
-.logo-chiaro { display: block; }
-.logo-scuro { display: none; }
-@media (prefers-color-scheme: dark) {
-  .logo-chiaro { display: none; }
-  .logo-scuro { display: block; }
-}
 .caricamento { display: flex; justify-content: center; padding: 48px; color: var(--testo-2); }
 .vuoto { text-align: center; color: var(--testo-2); padding: 24px 8px; }
 .fila-pulsanti { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -282,8 +247,6 @@ table.tabella { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
   .testata, .barra, .non-stampare, .aggiornamento { display: none !important; }
   .contenuto { padding: 0 !important; max-width: none; }
   .scheda { box-shadow: none !important; border: 0 !important; background: #fff !important; }
-  .logo-scuro { display: none !important; }
-  .logo-chiaro { display: block !important; }
   .locandina { color: #000; }
   .locandina-titolo { font-size: 3rem; }
   .locandina-qr { width: 9cm; }
@@ -402,29 +365,6 @@ fieldset .schede-giorni { flex-wrap: wrap; }
 .foto-intera .sotto { color: #e5e7eb; }
 
 /* ---------- Area coordinatore ----------
-   Colori verde acqua invece del blu, testata colorata: si capisce subito che non si è
-   nelle funzioni normali. Contrasti AA anche in modo scuro. */
-.area-coord {
-  --accento: #0f766e;
-  --accento-scuro: #115e59;
-  --accento-tenue: #ccfbf1;
-  --accento-testo: #0f766e;
-  --sfondo: #f0f9f7;
-  --bordo: #d5e9e4;
-  background: var(--sfondo);
-}
-@media (prefers-color-scheme: dark) {
-  .area-coord {
-    --accento: #0f766e;
-    --accento-scuro: #115e59;
-    --accento-tenue: #0b3b37;
-    --accento-testo: #5eead4;
-    --sfondo: #061a1a;
-    --superficie: #0b2626;
-    --bordo: #16403d;
-  }
-}
-.area-coord .testata {
-  background: color-mix(in srgb, var(--accento-tenue) 92%, transparent);
-  border-bottom: 2px solid var(--accento);
-}
+   Cambia solo lo sfondo centrale (verde acqua chiaro): si capisce subito che non si è
+   nelle funzioni normali. Testata, pulsanti e link restano come nel resto dell'app. */
+.app.area-coord { background: #e3f4ef; }
