@@ -255,6 +255,7 @@ export default function Oggi() {
           <Link to="/come-installare" className="pulsante secondario piccolo">Come installarla</Link>
         </div>
       )}
+      {emergenza && <div className="spazio-urgenza" aria-hidden />}
     </>
   )
 }

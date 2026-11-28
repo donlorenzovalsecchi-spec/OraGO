@@ -95,7 +95,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .testata .titolo { font-weight: 800; flex: 1; font-size: 1.05rem; }
 .contenuto {
   flex: 1; width: 100%; max-width: 640px; margin: 0 auto;
-  padding: var(--spazio) var(--spazio) calc(var(--barra-h) + env(safe-area-inset-bottom) + 24px);
+  padding: 20px var(--spazio) calc(var(--barra-h) + env(safe-area-inset-bottom) + 24px);
 }
 .barra {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
@@ -173,6 +173,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lista { list-style: none; margin: 0; padding: 0; }
 .lista > li { padding: 12px 0; border-bottom: 1px solid var(--bordo); }
 .lista > li:last-child { border-bottom: 0; }
+/* Elenco dentro un riquadro: stesso margine interno degli altri riquadri */
+.lista.scheda { padding: 4px var(--spazio); }
 .voce-menu {
   display: flex; align-items: center; gap: 12px; padding: 14px 0; color: inherit; text-decoration: none;
   border-bottom: 1px solid var(--bordo); min-height: 56px;
@@ -360,7 +362,16 @@ details.gioco summary { cursor: pointer; min-height: 32px; }
 .checklist-materiale .fatto span { text-decoration: line-through; color: var(--testo-2); }
 
 /* Oggi: tasto per le urgenze e pensiero del giorno */
-.chiama-urgenza { display: flex; width: 100%; justify-content: center; gap: 8px; background: var(--urgente); border-color: var(--urgente); color: #fff; margin-bottom: 12px; min-height: 48px; text-decoration: none; }
+.chiama-urgenza {
+  display: flex; justify-content: center; gap: 8px; background: var(--urgente); border-color: var(--urgente); color: #fff; min-height: 48px; text-decoration: none;
+  /* Fisso appena sopra la barra in basso, sopra al contenuto che scorre */
+  position: fixed; z-index: 11; left: var(--spazio); right: var(--spazio);
+  bottom: calc(var(--barra-h) + env(safe-area-inset-bottom) + 10px);
+  max-width: 608px; margin: 0 auto;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+}
+/* Spazio in fondo a Oggi perché l'ultimo riquadro non resti sotto al pulsante */
+.spazio-urgenza { height: 64px; }
 .chiama-urgenza:hover { background: var(--urgente-testo); }
 .pensiero { background: var(--sole-tenue); border-color: var(--sole); padding: 20px 22px; }
 .pensiero p { line-height: 1.6; }
@@ -372,8 +383,8 @@ details.gioco summary { cursor: pointer; min-height: 32px; }
 .contenuto > h1 + .sotto, .contenuto > h1 + p { margin-bottom: 16px; }
 .contenuto > * + h2 { margin-top: 28px; }
 .contenuto > .scheda + h2, .contenuto > section + h2 { margin-top: 24px; }
-.contenuto > .pulsante, .contenuto > a.pulsante, .contenuto > .fila-pulsanti { margin-bottom: 16px; }
-.contenuto > .pulsante + .sotto { margin-top: -8px; text-align: center; }
+.contenuto > .pulsante:not(.chiama-urgenza), .contenuto > a.pulsante:not(.chiama-urgenza), .contenuto > .fila-pulsanti { margin-bottom: 16px; }
+.contenuto > .pulsante:not(.chiama-urgenza) + .sotto { margin-top: -8px; text-align: center; }
 .contenuto > form, .contenuto > section, .contenuto > .scheda { margin-bottom: 16px; }
 .scheda > :last-child, .scheda > form > :last-child { margin-bottom: 0; }
 .scheda > h2 + .sotto { margin-bottom: 12px; }
@@ -389,3 +400,31 @@ fieldset .schede-giorni { flex-wrap: wrap; }
 }
 .foto-intera img { max-width: 100%; max-height: calc(100% - 40px); object-fit: contain; border-radius: var(--raggio-s); }
 .foto-intera .sotto { color: #e5e7eb; }
+
+/* ---------- Area coordinatore ----------
+   Colori verde acqua invece del blu, testata colorata: si capisce subito che non si è
+   nelle funzioni normali. Contrasti AA anche in modo scuro. */
+.area-coord {
+  --accento: #0f766e;
+  --accento-scuro: #115e59;
+  --accento-tenue: #ccfbf1;
+  --accento-testo: #0f766e;
+  --sfondo: #f0f9f7;
+  --bordo: #d5e9e4;
+  background: var(--sfondo);
+}
+@media (prefers-color-scheme: dark) {
+  .area-coord {
+    --accento: #0f766e;
+    --accento-scuro: #115e59;
+    --accento-tenue: #0b3b37;
+    --accento-testo: #5eead4;
+    --sfondo: #061a1a;
+    --superficie: #0b2626;
+    --bordo: #16403d;
+  }
+}
+.area-coord .testata {
+  background: color-mix(in srgb, var(--accento-tenue) 92%, transparent);
+  border-bottom: 2px solid var(--accento);
+}

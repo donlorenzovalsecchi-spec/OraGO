@@ -81,7 +81,7 @@ export default function Layout() {
     return () => { clearInterval(t); window.removeEventListener('avvisi-letti', aggiorna); document.removeEventListener('visibilitychange', aggiorna) }
   }, [isCoordinatore, pathname])
   return (
-    <div className="app">
+    <div className={pathname.startsWith('/coord') ? 'app area-coord' : 'app'}>
       <header className="testata">
         {annidata ? (
           <button type="button" className="icona-btn indietro" onClick={indietro} aria-label="Indietro">
