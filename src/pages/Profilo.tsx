@@ -7,6 +7,7 @@ import { caricaFoto } from '../lib/foto'
 import { messaggioErrore } from '../lib/errori'
 import { SEDI } from '../lib/tipi'
 import { Avatar, BadgeFascia, Messaggio } from '../components/Comuni'
+import ImpostaPassword from '../components/ImpostaPassword'
 
 export default function Profilo() {
   const { profilo, fasce, ricarica, esci } = useSessione()
@@ -63,6 +64,7 @@ export default function Profilo() {
         </ul>
         <p className="sotto">Per correggere i tuoi dati chiedi al coordinatore.</p>
       </div>
+      <div className="scheda"><ImpostaPassword email={profilo.email} /></div>
       <div className="pila">
         <Link to="/come-installare" className="pulsante secondario pieno">Come installare l'app</Link>
         <button className="pulsante leggero pieno" onClick={esci}><LogOut size={20} aria-hidden /> Esci</button>

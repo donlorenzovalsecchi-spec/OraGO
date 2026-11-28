@@ -9,6 +9,8 @@ import { supabase } from '../lib/supabase'
 import { SEDI, type Programma, type Servizio, type Turno } from '../lib/tipi'
 import { BadgeFascia } from '../components/Comuni'
 import ElencoAttivita from '../components/ElencoAttivita'
+import { invitoNascosto, nascondiInvito, passwordImpostata } from '../lib/accesso'
+import { KeyRound } from 'lucide-react'
 
 export default function Oggi() {
   const { profilo, settimane, fasce, fasceOrarie } = useSessione()
@@ -16,6 +18,7 @@ export default function Oggi() {
   const giorno = numeroGiorno(settimane, oggi)
   const settimana = settimanaDi(settimane, oggi)
   const [programma, setProgramma] = useState<Programma[] | null>(null)
+  const [mostraInvito, setMostraInvito] = useState(!passwordImpostata() && !invitoNascosto())
   const primo = settimane[0]?.inizio
   const mancano = primo && oggi < primo ? Math.round((Date.parse(primo) - Date.parse(oggi)) / 86400000) : null
 
@@ -114,6 +117,17 @@ export default function Oggi() {
           {programma && <ElencoAttivita righe={programma} fasce={fasce} />}
           <Link to="/info/programmi">Tutta la settimana</Link>
         </section>
+      )}
+
+      {mostraInvito && (
+        <div className="scheda">
+          <h2><KeyRound size={22} aria-hidden /> Entra più in fretta</h2>
+          <p>Scegli una password nel profilo: il telefono la ricorda e la compila con Face ID o impronta.</p>
+          <div className="fila-pulsanti">
+            <Link to="/profilo" className="pulsante secondario piccolo">Scegli la password</Link>
+            <button className="pulsante leggero piccolo" onClick={() => { nascondiInvito(); setMostraInvito(false) }}>Non ora</button>
+          </div>
+        </div>
       )}
 
       <div className="scheda">
