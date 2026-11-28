@@ -362,7 +362,16 @@ details.gioco summary { cursor: pointer; min-height: 32px; }
 .checklist-materiale .fatto span { text-decoration: line-through; color: var(--testo-2); }
 
 /* Oggi: tasto per le urgenze e pensiero del giorno */
-.chiama-urgenza { display: flex; width: 100%; justify-content: center; gap: 8px; background: var(--urgente); border-color: var(--urgente); color: #fff; margin-bottom: 12px; min-height: 48px; text-decoration: none; }
+.chiama-urgenza {
+  display: flex; justify-content: center; gap: 8px; background: var(--urgente); border-color: var(--urgente); color: #fff; min-height: 48px; text-decoration: none;
+  /* Fisso appena sopra la barra in basso, sopra al contenuto che scorre */
+  position: fixed; z-index: 11; left: var(--spazio); right: var(--spazio);
+  bottom: calc(var(--barra-h) + env(safe-area-inset-bottom) + 10px);
+  max-width: 608px; margin: 0 auto;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+}
+/* Spazio in fondo a Oggi perché l'ultimo riquadro non resti sotto al pulsante */
+.spazio-urgenza { height: 64px; }
 .chiama-urgenza:hover { background: var(--urgente-testo); }
 .pensiero { background: var(--sole-tenue); border-color: var(--sole); padding: 20px 22px; }
 .pensiero p { line-height: 1.6; }
@@ -374,8 +383,8 @@ details.gioco summary { cursor: pointer; min-height: 32px; }
 .contenuto > h1 + .sotto, .contenuto > h1 + p { margin-bottom: 16px; }
 .contenuto > * + h2 { margin-top: 28px; }
 .contenuto > .scheda + h2, .contenuto > section + h2 { margin-top: 24px; }
-.contenuto > .pulsante, .contenuto > a.pulsante, .contenuto > .fila-pulsanti { margin-bottom: 16px; }
-.contenuto > .pulsante + .sotto { margin-top: -8px; text-align: center; }
+.contenuto > .pulsante:not(.chiama-urgenza), .contenuto > a.pulsante:not(.chiama-urgenza), .contenuto > .fila-pulsanti { margin-bottom: 16px; }
+.contenuto > .pulsante:not(.chiama-urgenza) + .sotto { margin-top: -8px; text-align: center; }
 .contenuto > form, .contenuto > section, .contenuto > .scheda { margin-bottom: 16px; }
 .scheda > :last-child, .scheda > form > :last-child { margin-bottom: 0; }
 .scheda > h2 + .sotto { margin-bottom: 12px; }
