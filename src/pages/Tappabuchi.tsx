@@ -52,7 +52,7 @@ export default function Tappabuchi() {
         <>
           <button className="pulsante pieno" disabled={!elenco.length} onClick={pesca}><Shuffle size={20} aria-hidden /> Pesca una prova</button>
           {pescata && (
-            <section className="scheda evidenza" aria-live="polite" style={{ marginTop: 12 }}>
+            <section className="scheda evidenza" aria-live="polite">
               <h2 style={{ marginTop: 0 }}>{String(pescata.titolo)}</h2>
               <Prova p={pescata} />
               <Link to="/info/timer" className="pulsante leggero piccolo"><Timer size={16} aria-hidden /> Apri il timer</Link>
