@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Plus, Trash2 } from 'lucide-react'
+import { BookOpen, Plus, Trash2 } from 'lucide-react'
 import { useSessione } from '../context/Sessione'
 import { supabase } from '../lib/supabase'
 import { animatoriFascia, animatoriNecessari, campiLiberi, caricaListeGiochi } from '../lib/giochi'
@@ -8,6 +8,8 @@ import { dataEstesa, ora } from '../lib/date'
 import { messaggioErrore } from '../lib/errori'
 import type { Campo, Compito, Gioco, SlotGioco, TipoGioco } from '../lib/tipi'
 import { Caricamento, Messaggio } from '../components/Comuni'
+import SceltaDaArchivio from '../components/SceltaDaArchivio'
+import { daArchivio, type Voce } from '../lib/archivi'
 
 interface Bozza {
   nome: string; fascia_id: number; tipo_gioco_id: number; campo_id: number | null; regole: string; vittoria: string
@@ -30,6 +32,8 @@ export default function PropostaGioco() {
   const [nSquadre, setNSquadre] = useState(0)
   const [errore, setErrore] = useState('')
   const [invio, setInvio] = useState(false)
+  const [sceltaArchivio, setSceltaArchivio] = useState(false)
+  const [importato, setImportato] = useState('')
 
   // Carica slot, eventuale gioco da modificare e liste
   useEffect(() => {
@@ -56,6 +60,12 @@ export default function PropostaGioco() {
           spiegatore_id: profilo?.id ?? null, compiti: [], materiale: '',
         })
         setLiberi(await campiLiberi(campi.filter((c) => c.attivo), sl.id, g?.id))
+        // Arrivo dall'archivio giochi: compila nome, regole, vittoria e materiale
+        const idArchivio = !g && query.get('archivio')
+        if (idArchivio) {
+          const { data } = await supabase.from('archivio_giochi').select('*').eq('id', idArchivio).maybeSingle()
+          if (data) { setBozza((b) => (b ? { ...b, ...daArchivio(data as Voce) } : b)); setImportato(String((data as Voce).nome)) }
+        }
       } catch (e) {
         setErrore(messaggioErrore(e))
       }
@@ -101,6 +111,17 @@ export default function PropostaGioco() {
     <>
       <h1>{gioco ? 'Modifica il gioco' : 'Proponi un gioco'}</h1>
       <p className="sotto" style={{ textTransform: 'capitalize' }}>{dataEstesa(slot.giorno)} · {ora(slot.ora_inizio)}–{ora(slot.ora_fine)}</p>
+      {!gioco && (
+        <button type="button" className="pulsante secondario pieno" style={{ marginBottom: 12 }} onClick={() => setSceltaArchivio(true)}>
+          <BookOpen size={20} aria-hidden /> Prendi un gioco dall'archivio
+        </button>
+      )}
+      {importato && <Messaggio tipo="ok">Ho copiato «{importato}» dall'archivio: adatta regole e materiale al tuo gruppo.</Messaggio>}
+      {sceltaArchivio && (
+        <SceltaDaArchivio onChiudi={() => setSceltaArchivio(false)} onScegli={(v) => {
+          setBozza({ ...bozza, ...daArchivio(v) }); setImportato(String(v.nome)); setSceltaArchivio(false)
+        }} />
+      )}
       <form onSubmit={salva} className="scheda">
         <div className="campo"><label htmlFor="pg-nome">Nome del gioco *</label>
           <input id="pg-nome" required minLength={2} maxLength={120} value={bozza.nome} onChange={(e) => set('nome', e.target.value)} /></div>
