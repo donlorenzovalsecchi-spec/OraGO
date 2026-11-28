@@ -352,3 +352,18 @@ details.gioco summary { cursor: pointer; min-height: 32px; }
 .chiama-urgenza { display: flex; width: 100%; justify-content: center; gap: 8px; background: var(--urgente); border-color: var(--urgente); color: #fff; margin-bottom: 12px; min-height: 48px; text-decoration: none; }
 .chiama-urgenza:hover { background: var(--urgente-testo); }
 .pensiero { background: var(--sole-tenue); border-color: var(--sole); }
+
+/* ---------- Ritmo verticale della pagina ----------
+   Distanze uniformi tra i blocchi principali: 16px tra blocchi, 28px prima di un nuovo titolo di sezione,
+   nessuno spazio in più dentro le schede. */
+.contenuto > h1 { margin-bottom: 8px; }
+.contenuto > h1 + .sotto, .contenuto > h1 + p { margin-bottom: 16px; }
+.contenuto > * + h2 { margin-top: 28px; }
+.contenuto > .scheda + h2, .contenuto > section + h2 { margin-top: 24px; }
+.contenuto > .pulsante, .contenuto > a.pulsante, .contenuto > .fila-pulsanti { margin-bottom: 16px; }
+.contenuto > .pulsante + .sotto { margin-top: -8px; text-align: center; }
+.contenuto > form, .contenuto > section, .contenuto > .scheda { margin-bottom: 16px; }
+.scheda > :last-child, .scheda > form > :last-child { margin-bottom: 0; }
+.scheda > h2 + .sotto { margin-bottom: 12px; }
+.scheda .fila-pulsanti { margin-top: 4px; }
+fieldset .schede-giorni { flex-wrap: wrap; }
