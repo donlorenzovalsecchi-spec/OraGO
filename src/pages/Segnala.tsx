@@ -38,12 +38,14 @@ export default function Segnala() {
     if (!categoria || !profilo) return
     setInvio(true)
     setMsg(null)
-    const { error } = await supabase.from('segnalazioni').insert({
+    const { data: nuova, error } = await supabase.from('segnalazioni').insert({
       autore_id: profilo.id, categoria_id: categoria, gravita, giorno,
       fascia_id: fascia || null, sede: sede || null, squadra: squadra.trim() || null, testo: testo.trim(),
-    })
+    }).select('id').single()
     setInvio(false)
     if (error) return setMsg({ tipo: 'errore', testo: messaggioErrore(error) })
+    // Avviso push ai coordinatori: se non parte, la segnalazione resta comunque salvata
+    supabase.functions.invoke('notifiche', { body: { azione: 'segnalazione', segnalazione_id: nuova.id } }).catch(() => {})
     setMsg({ tipo: 'ok', testo: 'Segnalazione inviata al coordinatore. Grazie!' })
     setTesto('')
     setSquadra('')
