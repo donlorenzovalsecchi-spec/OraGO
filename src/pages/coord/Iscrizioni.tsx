@@ -7,6 +7,7 @@ import { dataIt, scaricaCsv } from '../../lib/esporta'
 import { eta, riassuntoDisp } from '../../lib/iscrizione'
 import { TAGLIE, type Anagrafica, type Disponibilita, type Profilo } from '../../lib/tipi'
 import { Avatar, BadgeFascia, Caricamento, Dialogo, Messaggio } from '../../components/Comuni'
+import NoteAnimatore from '../../components/NoteAnimatore'
 
 /** Chi ha completato l'iscrizione, dati di ciascuno, taglie ed export */
 export default function Iscrizioni() {
@@ -59,6 +60,7 @@ export default function Iscrizioni() {
   return (
     <>
       <h1>Iscrizioni</h1>
+      <p className="sotto">Tocca una persona per vedere i suoi dati e scrivere le note riservate dei coordinatori.</p>
       <Messaggio tipo="errore">{errore}</Messaggio>
       <div className="fila-pulsanti">
         <div className="campo" style={{ flex: 1, minWidth: 140 }}>
@@ -79,7 +81,7 @@ export default function Iscrizioni() {
         <p className="sotto" style={{ margin: '6px 0 0' }}>Maglie – {conta('taglia_maglia')}<br />Pantaloncini – {conta('taglia_pantaloncini')}</p>
         <button className="pulsante secondario piccolo" style={{ marginTop: 10 }} onClick={esporta}><Download size={18} aria-hidden /> Esporta CSV</button>
       </div>
-      <ul className="lista scheda">
+      <ul className="lista scheda" style={{ padding: '4px var(--spazio)' }}>
         {filtrati.map((p) => (
           <li key={p.id}>
             <button className="riga" style={{ width: '100%', background: 'none', border: 0, padding: 0, textAlign: 'left', cursor: 'pointer' }} onClick={() => setAperto(p)}>
@@ -111,6 +113,7 @@ export default function Iscrizioni() {
               <li><div className="sotto">Disponibilità</div>{riassuntoDisp(dispDi(aperto.id), settimane, fasceOrarie)}</li>
             </ul>
           )}
+          <NoteAnimatore profiloId={aperto.id} />
           <button className="pulsante leggero pieno" onClick={() => setAperto(null)}>Chiudi</button>
         </Dialogo>
       )}
