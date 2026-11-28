@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Camera, LogOut } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useSessione } from '../context/Sessione'
 import { supabase } from '../lib/supabase'
 import { caricaFoto } from '../lib/foto'
@@ -8,11 +8,11 @@ import { messaggioErrore } from '../lib/errori'
 import { SEDI } from '../lib/tipi'
 import { Avatar, BadgeFascia, Messaggio } from '../components/Comuni'
 import ImpostaPassword from '../components/ImpostaPassword'
+import SceltaFoto from '../components/SceltaFoto'
 import AttivaNotifiche from '../components/AttivaNotifiche'
 
 export default function Profilo() {
   const { profilo, fasce, ricarica, esci } = useSessione()
-  const input = useRef<HTMLInputElement>(null)
   const [invio, setInvio] = useState(false)
   const [msg, setMsg] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
   const [versione, setVersione] = useState('')
@@ -51,10 +51,7 @@ export default function Profilo() {
         </p>
         <p><BadgeFascia fascia={fascia} /></p>
         {fascia && <p className="sotto">{SEDI[fascia.sede]}</p>}
-        <input ref={input} type="file" accept="image/*" hidden onChange={(e) => cambiaFoto(e.target.files?.[0])} />
-        <button className="pulsante secondario" onClick={() => input.current?.click()} disabled={invio}>
-          <Camera size={20} aria-hidden /> {invio ? 'Caricamento…' : profilo.foto_path ? 'Cambia foto' : 'Aggiungi foto'}
-        </button>
+        {invio ? <p className="sotto">Caricamento della foto…</p> : <SceltaFoto onFoto={cambiaFoto} testoScatta={profilo.foto_path ? 'Nuova foto' : 'Scatta foto'} />}
         <p className="sotto" style={{ marginTop: 8 }}>La foto la vedono solo i coordinatori.</p>
       </div>
       {msg && <Messaggio tipo={msg.tipo}>{msg.testo}</Messaggio>}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import SceltaFoto from '../../components/SceltaFoto'
 import { Link } from 'react-router-dom'
 import { Plus, Search } from 'lucide-react'
 import { useSessione } from '../../context/Sessione'
@@ -155,7 +156,11 @@ export default function Utenti() {
                 <option value="utente">Utente</option><option value="coordinatore">Coordinatore</option>
               </select>
             </div>
-            <div className="campo"><label htmlFor="u-foto">Foto</label><input id="u-foto" type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} /></div>
+            <div className="campo">
+              <span style={{ fontWeight: 600, fontSize: '0.92rem' }}>Foto</span>
+              {foto && <p className="sotto" style={{ margin: 0 }}>Scelta: {foto.name}</p>}
+              <div style={{ alignSelf: 'flex-start' }}><SceltaFoto onFoto={setFoto} fotocamera="environment" /></div>
+            </div>
             <label className="riga" style={{ marginBottom: 16, minHeight: 44 }}>
               <input type="checkbox" checked={bozza.attivo} disabled={bozza.id === io?.id} onChange={(e) => set('attivo', e.target.checked)} style={{ width: 22, height: 22 }} />
               Attivo (può entrare nell'app)
