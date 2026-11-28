@@ -20,7 +20,8 @@ import { installata } from '../lib/push'
 import { caricaGiochi, caricaListeGiochi, caricaSlot } from '../lib/giochi'
 import { ora } from '../lib/date'
 import type { Campo, ContenutoHome, Gioco, SlotGioco } from '../lib/tipi'
-import { Dices, Pin, X } from 'lucide-react'
+import { Dices, HandHeart, Phone, Pin, X } from 'lucide-react'
+import { caricaEmergenza, numeroTel, type Emergenza } from '../lib/impostazioni'
 
 const K_INVITO_PUSH = 'orago.invito-notifiche-nascosto'
 const K_PRIMA_VOLTA = 'orago.prima-volta-nascosta'
@@ -49,6 +50,15 @@ export default function Oggi() {
   const [fissati, setFissati] = useState<ContenutoHome[]>([])
   const [mieiGiochi, setMieiGiochi] = useState<{ g: Gioco; s: SlotGioco }[]>([])
   const [campi, setCampi] = useState<Campo[]>([])
+  const [emergenza, setEmergenza] = useState<Emergenza | null>(null)
+  const [pensiero, setPensiero] = useState<{ titolo: string | null; testo: string } | null>(null)
+
+  useEffect(() => {
+    if (!profilo) return
+    caricaEmergenza().then(setEmergenza).catch(() => {})
+    supabase.from('pensieri_giorno').select('titolo, testo').eq('giorno', oggi).maybeSingle()
+      .then(({ data }) => setPensiero(data as { titolo: string | null; testo: string } | null))
+  }, [profilo, oggi])
 
   useEffect(() => {
     if (!profilo) return
@@ -110,11 +120,23 @@ export default function Oggi() {
 
   return (
     <>
+      {emergenza && (
+        <a className="pulsante chiama-urgenza" href={`tel:${numeroTel(emergenza.telefono)}`}>
+          <Phone size={20} aria-hidden /> Urgenza? Chiama {emergenza.nome}
+        </a>
+      )}
       <p className="sotto" style={{ textTransform: 'capitalize', marginBottom: 2 }}>{dataEstesa(oggi)}</p>
       <h1>Ciao {profilo?.nome}!</h1>
       <p>
         <BadgeFascia fascia={fasce.find((f) => f.id === profilo?.fascia_id)} />
       </p>
+
+      {pensiero && (
+        <section className="scheda pensiero">
+          <h2><HandHeart size={20} aria-hidden /> {pensiero.titolo || 'Pensiero del giorno'}</h2>
+          <p style={{ whiteSpace: 'pre-wrap', marginBottom: 0 }}>{pensiero.testo}</p>
+        </section>
+      )}
 
       {fissati.map((c) => (
         <div className="scheda fissato" key={c.id}>

@@ -1,5 +1,6 @@
 import type { Campo, Gioco, TipoGioco } from '../lib/tipi'
 import { STATI_GIOCO, testoCompito } from '../lib/giochi'
+import ChecklistMateriale from './ChecklistMateriale'
 
 /** Dettagli di un gioco: tipo, campo, chi spiega, regole, vittoria, compiti, materiale */
 export default function SchedaGioco({ gioco, tipi, campi, nomi, mostraStato }: {
@@ -26,7 +27,7 @@ export default function SchedaGioco({ gioco, tipi, campi, nomi, mostraStato }: {
             <ul style={{ marginTop: 0 }}>{gioco.compiti.map((c, i) => <li key={i}>{c.compito} ({testoCompito(c)})</li>)}</ul>
           </>
         )}
-        {gioco.materiale && (<><p className="sotto" style={{ marginBottom: 2 }}>Materiale</p><p style={{ whiteSpace: 'pre-wrap' }}>{gioco.materiale}</p></>)}
+        <ChecklistMateriale id={`gioco-${gioco.id}`} testo={gioco.materiale} />
         {tipo && <p className="sotto">Punti: {tipo.punti.join(' · ')}</p>}
         {gioco.nota_coordinatore && <p className="avviso info" style={{ marginTop: 8 }}>Nota del coordinatore: {gioco.nota_coordinatore}</p>}
       </div>

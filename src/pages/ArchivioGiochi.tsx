@@ -1,3 +1,4 @@
+import ChecklistMateriale from '../components/ChecklistMateriale'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink, Send } from 'lucide-react'
@@ -17,7 +18,7 @@ export function DettaglioGioco({ g }: { g: Voce }) {
       </p>
       <p className="a-capo">{String(g.regole)}</p>
       {g.vittoria && <p className="a-capo"><strong>Come si vince.</strong> {String(g.vittoria)}</p>}
-      {g.materiale && <p className="a-capo"><strong>Materiale.</strong> {String(g.materiale)}</p>}
+      <ChecklistMateriale id={`archivio-${g.id}`} testo={g.materiale as string | null} />
       {g.fonte && g.fonte !== 'OraGO' && <p className="sotto">Fonte: {String(g.fonte)}</p>}
     </div>
   )

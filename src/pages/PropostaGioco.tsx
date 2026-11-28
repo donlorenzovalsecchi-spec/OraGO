@@ -167,7 +167,8 @@ export default function PropostaGioco() {
         </fieldset>
 
         <div className="campo"><label htmlFor="pg-mat">Materiale necessario</label>
-          <textarea id="pg-mat" rows={3} value={bozza.materiale} onChange={(e) => set('materiale', e.target.value)} /></div>
+          <p className="sotto" id="pg-mat-aiuto" style={{ marginTop: 0 }}>Una voce per riga: diventerà una lista da spuntare.</p>
+          <textarea id="pg-mat" rows={4} aria-describedby="pg-mat-aiuto" value={bozza.materiale} onChange={(e) => set('materiale', e.target.value)} /></div>
         <Messaggio tipo="errore">{errore}</Messaggio>
         <button className="pulsante pieno" disabled={invio}>{invio ? 'Invio…' : gioco ? 'Salva' : 'Invia la proposta'}</button>
       </form>
