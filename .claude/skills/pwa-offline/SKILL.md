@@ -17,8 +17,8 @@ description: Service worker, cache offline, installazione su Android e iPhone, a
 Pagina `/come-installare` (accessibile anche senza accesso). iPhone: Safari › Condividi › Aggiungi alla schermata Home. Android: Chrome › Installa app.
 
 ## Notifiche push (fase 3)
-- Web Push standard con chiavi VAPID. Chiave pubblica nel codice (variabile `VITE_VAPID_PUBLIC_KEY`), **chiave privata solo nei secrets di Supabase** (`VAPID_PRIVATE_KEY`).
-- Service worker: passare a `strategies: 'injectManifest'` con un `src/sw.ts` che gestisce `push` (mostra la notifica) e `notificationclick` (apre il link interno `#/…`).
+- Web Push standard con chiavi VAPID. **Le chiavi le genera la Edge Function `notifiche` al primo uso** e le salva in `privato.chiavi_push` (schema non esposto, leggibile solo con service_role tramite `chiavi_push_leggi()` / `chiavi_push_salva()`). Il frontend chiede la chiave pubblica con `functions.invoke('notifiche', { body: { azione: 'chiave' } })`. Nessuna chiave nel repository.
+- Service worker: `strategies: 'injectManifest'` con `src/sw.ts` (precache, cache dati/foto/font, `push` → notifica, `notificationclick` → apre `#/<link>`). `src/sw.ts` è escluso da `tsconfig.app.json`.
 - Il permesso si chiede solo dopo un tocco sul pulsante "Attiva notifiche" (obbligatorio su iOS). Su iPhone serve iOS 16.4+ e app aperta dalla Home: se `navigator.standalone` è falso, rimanda a "Come installare".
-- Iscrizioni in `push_iscrizioni` (una per dispositivo, endpoint univoco). La Edge Function `invia-notifica` verifica `is_coordinatore()`, salva in `notifiche`, invia e cancella le iscrizioni scadute (HTTP 404/410).
+- Iscrizioni in `push_iscrizioni` (una per dispositivo, endpoint univoco). La Edge Function `notifiche` (azioni `chiave`, `prova`, `invia`) verifica `is_coordinatore()`, salva in `notifiche`, invia e cancella le iscrizioni scadute (HTTP 404/410).
 - Testo delle notifiche senza dati personali (compare a schermo bloccato).

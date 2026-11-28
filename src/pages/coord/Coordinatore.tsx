@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom'
-import { BookUser, CalendarCheck, CalendarDays, ChevronRight, FileUp, ListChecks, Palette, Users, UsersRound } from 'lucide-react'
+import { Bell, ClipboardCheck, Megaphone, BookUser, CalendarCheck, CalendarDays, ChevronRight, FileUp, ListChecks, Palette, Users, UsersRound } from 'lucide-react'
 
 const voci = [
+  { to: '/coord/segnalazioni', label: 'Segnalazioni', sotto: 'Nuove e gestite, note, export', icona: Megaphone },
+  { to: '/coord/verifiche', label: 'Verifiche', sotto: 'Medie, commenti, chi manca, domande', icona: ClipboardCheck },
+  { to: '/coord/notifiche', label: 'Invia notifica', sotto: 'Avvisi push a tutti o a gruppi', icona: Bell },
   { to: '/coord/presenze', label: 'Presenze', sotto: 'Griglia, totali, chi non ha confermato, export', icona: CalendarCheck },
   { to: '/coord/utenti', label: 'Utenti', sotto: 'Animatori, volontari e coordinatori', icona: Users },
   { to: '/coord/import', label: 'Importa utenti', sotto: 'Da file Excel o CSV', icona: FileUp },
@@ -9,7 +12,7 @@ const voci = [
   { to: '/coord/programmi', label: 'Programmi', sotto: 'Schede settimanali', icona: CalendarDays },
   { to: '/coord/laboratori', label: 'Laboratori', sotto: 'Orari, responsabili, animatori assegnati', icona: Palette },
   { to: '/coord/turni', label: 'Turni di servizio', sotto: 'Per giorno e sede, import da Excel/CSV', icona: UsersRound },
-  { to: '/coord/liste', label: 'Liste', sotto: 'Servizi e fasce orarie', icona: ListChecks },
+  { to: '/coord/liste', label: 'Liste', sotto: 'Servizi, fasce orarie, categorie delle segnalazioni', icona: ListChecks },
 ]
 
 export default function Coordinatore() {
@@ -28,7 +31,6 @@ export default function Coordinatore() {
           </Link>
         ))}
       </nav>
-      <p className="sotto">Segnalazioni, verifiche e notifiche arriveranno nella prossima fase.</p>
     </>
   )
 }

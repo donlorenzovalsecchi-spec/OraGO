@@ -10,7 +10,15 @@ import { SEDI, type Programma, type Servizio, type Turno } from '../lib/tipi'
 import { BadgeFascia } from '../components/Comuni'
 import ElencoAttivita from '../components/ElencoAttivita'
 import { invitoNascosto, nascondiInvito, passwordImpostata } from '../lib/accesso'
-import { KeyRound } from 'lucide-react'
+import { Bell, ClipboardCheck, KeyRound } from 'lucide-react'
+import { mieiQuestionari, type QuestionarioStato } from '../lib/verifiche'
+import { caricaAvvisi, lettiFino } from '../lib/avvisi'
+import { iscrizioneAttuale, pushSupportate } from '../lib/push'
+import type { Notifica } from '../lib/tipi'
+import AttivaNotifiche from '../components/AttivaNotifiche'
+
+const K_INVITO_PUSH = 'orago.invito-notifiche-nascosto'
+const invitoPushNascosto = () => { try { return localStorage.getItem(K_INVITO_PUSH) === '1' } catch { return false } }
 
 export default function Oggi() {
   const { profilo, settimane, fasce, fasceOrarie } = useSessione()
@@ -27,6 +35,17 @@ export default function Oggi() {
   const [labs, setLabs] = useState<LaboratorioCompleto[]>([])
   const daConfermare = settimanaDaConfermare(settimane)
   const [confermata, setConfermata] = useState(true)
+  const [verificheAperte, setVerificheAperte] = useState<QuestionarioStato[]>([])
+  const [ultimoAvviso, setUltimoAvviso] = useState<Notifica | null>(null)
+  const [invitoPush, setInvitoPush] = useState(false)
+
+  useEffect(() => {
+    if (!profilo) return
+    mieiQuestionari(profilo.id).then((l) => setVerificheAperte(l.filter((x) => x.aperto && !x.risposta))).catch(() => {})
+    caricaAvvisi(1).then((l) => setUltimoAvviso(l[0] ?? null)).catch(() => {})
+    if (pushSupportate() && !invitoPushNascosto())
+      iscrizioneAttuale().then((s) => setInvitoPush(!s || Notification.permission !== 'granted')).catch(() => {})
+  }, [profilo])
 
   useEffect(() => {
     if (!profilo) return
@@ -68,6 +87,21 @@ export default function Oggi() {
           <p>Settimana {daConfermare.numero}: entro {scadenzaTesto(daConfermare.scadenza_presenze)}.</p>
           <Link to="/presenze" className="pulsante piccolo">Conferma ora</Link>
         </div>
+      )}
+
+      {verificheAperte.map(({ q }) => (
+        <div className="scheda promemoria" key={q.id}>
+          <h2><ClipboardCheck size={22} aria-hidden /> {q.titolo}</h2>
+          <p>È aperta fino a {scadenzaTesto(q.chiusura)}. Bastano due minuti.</p>
+          <Link to="/verifica" className="pulsante piccolo">Compila la verifica</Link>
+        </div>
+      ))}
+
+      {ultimoAvviso && ultimoAvviso.created_at > lettiFino() && (
+        <Link to="/avvisi" className="scheda" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
+          <h2><Bell size={22} aria-hidden /> {ultimoAvviso.titolo}</h2>
+          <p style={{ marginBottom: 0 }}>{ultimoAvviso.testo}</p>
+        </Link>
       )}
 
       {giorno ? (
@@ -127,6 +161,14 @@ export default function Oggi() {
             <Link to="/profilo" className="pulsante secondario piccolo">Scegli la password</Link>
             <button className="pulsante leggero piccolo" onClick={() => { nascondiInvito(); setMostraInvito(false) }}>Non ora</button>
           </div>
+        </div>
+      )}
+
+      {invitoPush && (
+        <div className="scheda">
+          <AttivaNotifiche compatta onAttivate={() => setTimeout(() => setInvitoPush(false), 4000)} />
+          <button className="pulsante leggero piccolo" style={{ marginTop: 8 }}
+            onClick={() => { try { localStorage.setItem(K_INVITO_PUSH, '1') } catch { /* */ } setInvitoPush(false) }}>Non ora</button>
         </div>
       )}
 

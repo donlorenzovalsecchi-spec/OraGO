@@ -78,3 +78,48 @@ export interface Turno { id: string; giorno: string; sede: Sede; servizio_id: nu
 export interface NomeProfilo { id: string; nome: string; cognome: string }
 
 export const GIORNI_SETTIMANA = ['', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'] as const
+
+export type Gravita = 'informazione' | 'attenzione' | 'urgente'
+export interface Categoria { id: number; nome: string; solo_adulti: boolean; ordine: number; attiva: boolean }
+export interface Segnalazione {
+  id: string
+  autore_id: string
+  giorno: string
+  categoria_id: number
+  gravita: Gravita
+  fascia_id: number | null
+  sede: Sede | null
+  squadra: string | null
+  testo: string
+  stato: 'nuova' | 'gestita'
+  nota_coordinatore: string | null
+  gestita_il: string | null
+  created_at: string
+}
+export const GRAVITA: Record<Gravita, string> = { informazione: 'Informazione', attenzione: 'Attenzione', urgente: 'Urgente' }
+
+export interface Domanda { id: string; testo: string; tipo: 'voto' | 'aperta' | 'scelta'; opzioni?: string[] }
+export interface Questionario {
+  id: string
+  tipo: 'settimanale' | 'finale'
+  settimana: number | null
+  titolo: string
+  domande: Domanda[]
+  apertura: string | null
+  chiusura: string
+}
+export interface ValoreRisposta { voto?: number; commento?: string; testo?: string; scelta?: string }
+export interface Risposta { id: string; questionario_id: string; profilo_id: string; risposte: Record<string, ValoreRisposta>; updated_at: string }
+
+export type Destinatari = 'tutti' | 'animatori' | 'volontari' | 'coordinatori'
+export interface Notifica {
+  id: string
+  autore_id: string | null
+  titolo: string
+  testo: string
+  link: string | null
+  destinatari: Destinatari
+  fascia_id: number | null
+  dispositivi_raggiunti: number
+  created_at: string
+}
