@@ -123,3 +123,27 @@ export interface Notifica {
   dispositivi_raggiunti: number
   created_at: string
 }
+
+export const TAGLIE = ['S', 'M', 'L', 'XL', 'XXL'] as const
+export type Taglia = (typeof TAGLIE)[number]
+export interface Anagrafica {
+  profilo_id: string
+  data_nascita: string
+  residenza: string
+  emergenza_nome: string
+  emergenza_telefono: string
+  scuola: string | null
+  classe: string | null
+  sport: string | null
+  hobby: string | null
+  punti_forza: string | null
+  fragilita: string | null
+  note_coordinatori: string | null
+  taglia_maglia: Taglia | null
+  taglia_pantaloncini: Taglia | null
+  completata_il: string
+  updated_at: string
+}
+export interface Disponibilita { profilo_id: string; settimana: number; fascia_oraria_id: number }
+export interface Squadra { id: number; nome: string; colore: string; fascia_id: number | null; ordine: number; attiva: boolean }
+export interface SquadraAnimatore { squadra_id: number; profilo_id: string }

@@ -27,4 +27,5 @@ Usale sempre: `oratorio-design` (UI), `supabase-db` (database), `nuovo-modulo` (
 - [x] Fase 3 – Ascolto: segnalazioni (Buone azioni), verifiche settimanale e finale, notifiche push (Edge Function `notifiche`, chiavi VAPID nello schema `privato`), area coordinatore con filtri ed export.
 - [x] Navigazione: tasto indietro in testata nelle pagine annidate (`src/lib/navigazione.ts`), indietro del telefono e scorrimento dal bordo su iPhone.
 - [x] Foto: "Scatta foto" (fotocamera del telefono) o "Dalla galleria", nel profilo e in Area coordinatore › Utenti (`SceltaFoto`).
+- [x] Iscrizione al primo accesso (`anagrafiche`, `disponibilita`, pagina `Iscrizione`) obbligatoria per animatori e volontari; disponibilità mostrata in Presenze; Area coordinatore › Iscrizioni e › Squadre (`squadre`, `squadre_animatori`).
 - [ ] Fase 4 – Prova (maggio) · Fase 5 – Avvio · Fase 6 – Chiusura e cancellazione dati (30/09/2027).

@@ -18,6 +18,9 @@ export function paginaGenitore(percorso: string) {
 const TITOLI: Record<string, string> = {
   '/avvisi': 'Avvisi',
   '/profilo': 'Il mio profilo',
+  '/profilo/iscrizione': 'La mia iscrizione',
+  '/coord/iscrizioni': 'Iscrizioni',
+  '/coord/squadre': 'Squadre',
   '/come-installare': 'Come installare',
   '/info/programmi': 'Programmi',
   '/info/rubrica': 'Rubrica',
