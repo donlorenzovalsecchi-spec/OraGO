@@ -1,0 +1,27 @@
+# OraGO – App animatori Oratorio Estivo 2027
+
+PWA (React + Vite + TypeScript) per ~150 animatori e ~50 volontari dell'Oratorio Estivo 2027 della Pastorale Giovanile di Luino (9 giugno – 9 luglio 2027). Specifiche complete: `docs/BRIEF.md`. Configurazioni manuali: `docs/configurazione.md`.
+
+## Stack
+- Frontend statico su GitHub Pages (HashRouter, `vite-plugin-pwa`), deploy con `.github/workflows/deploy.yml`.
+- Backend Supabase, progetto **OraGO** (ref `owqmvpozmmrbyuyzpcfj`, eu-central-1, piano Free): Auth con codice email a 6 cifre, Postgres con RLS, Storage (bucket privato `foto`), Edge Functions per le push.
+- Email via Brevo (SMTP esterno di Supabase).
+
+## Comandi
+- `npm run dev` · `npm run build` · `npm run lint` · `npx vite preview`
+
+## Skill di progetto (`.claude/skills/`)
+Usale sempre: `oratorio-design` (UI), `supabase-db` (database), `nuovo-modulo` (funzionalità), `import-export`, `pwa-offline`, `deploy`, `controllo-qualita` (prima di pubblicare).
+
+## Regole di lavoro
+- Tutto in italiano: interfaccia, commenti, nomi di tabelle e componenti.
+- Chiavi segrete (SMTP Brevo, VAPID privata, service_role) mai nel repository né in `.env` committati: indica al coordinatore dove inserirle (dashboard Supabase o impostazioni GitHub).
+- Il repository è pubblico: nessun dato personale (email, telefoni, CF) nel codice o nelle migrazioni.
+- Modifiche al database solo con file in `supabase/migrations/`, applicati con il connettore Supabase.
+- Alla fine di ogni fase: riepilogo di cosa è stato fatto, cosa deve fare il coordinatore a mano, come provarlo.
+
+## Stato delle fasi
+- [x] Fase 1 – Base: accesso con codice, profili e foto, utenti e import Excel/CSV, rubrica con ambiti, programmi, PWA e guida all'installazione.
+- [ ] Fase 2 – Organizzazione: presenze con scadenza, laboratori, turni, import turni.
+- [ ] Fase 3 – Ascolto: segnalazioni (Buone azioni), verifiche settimanale e finale, notifiche push, area coordinatore con filtri ed export.
+- [ ] Fase 4 – Prova (maggio) · Fase 5 – Avvio · Fase 6 – Chiusura e cancellazione dati (30/09/2027).
