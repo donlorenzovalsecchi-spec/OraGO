@@ -1,21 +1,48 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, Sun } from 'lucide-react'
+import { CalendarCheck, CalendarDays, Palette, Sun, Users } from 'lucide-react'
 import { useSessione } from '../context/Sessione'
 import { caricaProgrammi } from '../lib/programmi'
-import { dataEstesa, numeroGiorno, oggiISO, settimanaDi } from '../lib/date'
-import type { Programma } from '../lib/tipi'
+import { dataEstesa, giornoDellaSettimana, numeroGiorno, oggiISO, scadenzaTesto, settimanaDaConfermare, settimanaDi } from '../lib/date'
+import { caricaLaboratori, caricaServizi, mieiTurni, orarioLab, type LaboratorioCompleto } from '../lib/organizzazione'
+import { supabase } from '../lib/supabase'
+import { SEDI, type Programma, type Servizio, type Turno } from '../lib/tipi'
 import { BadgeFascia } from '../components/Comuni'
 import ElencoAttivita from '../components/ElencoAttivita'
 
 export default function Oggi() {
-  const { profilo, settimane, fasce } = useSessione()
+  const { profilo, settimane, fasce, fasceOrarie } = useSessione()
   const oggi = oggiISO()
   const giorno = numeroGiorno(settimane, oggi)
   const settimana = settimanaDi(settimane, oggi)
   const [programma, setProgramma] = useState<Programma[] | null>(null)
   const primo = settimane[0]?.inizio
   const mancano = primo && oggi < primo ? Math.round((Date.parse(primo) - Date.parse(oggi)) / 86400000) : null
+
+  const [turni, setTurni] = useState<Turno[]>([])
+  const [servizi, setServizi] = useState<Servizio[]>([])
+  const [labs, setLabs] = useState<LaboratorioCompleto[]>([])
+  const daConfermare = settimanaDaConfermare(settimane)
+  const [confermata, setConfermata] = useState(true)
+
+  useEffect(() => {
+    if (!profilo) return
+    mieiTurni(profilo.id, oggi).then(setTurni)
+    caricaServizi(true).then(setServizi).catch(() => {})
+    caricaLaboratori(profilo.id)
+      .then(({ laboratori }) => setLabs(laboratori.filter((l) => l.mio && l.giorni.includes(giornoDellaSettimana(oggi)))))
+      .catch(() => {})
+  }, [profilo, oggi])
+
+  useEffect(() => {
+    if (!profilo || !daConfermare) return
+    supabase.from('presenze_conferme').select('settimana').eq('profilo_id', profilo.id).eq('settimana', daConfermare.numero)
+      .maybeSingle().then(({ data }) => setConfermata(!!data))
+  }, [profilo, daConfermare])
+
+  // Promemoria dal lunedì al mercoledì della settimana della scadenza
+  const oreAllaScadenza = daConfermare ? (Date.parse(daConfermare.scadenza_presenze) - Date.now()) / 3600000 : Infinity
+  const mostraPromemoria = !!daConfermare && !confermata && oreAllaScadenza <= 72 && giornoDellaSettimana(oggi) <= 3
 
   useEffect(() => {
     if (!settimana) return
@@ -32,6 +59,14 @@ export default function Oggi() {
         <BadgeFascia fascia={fasce.find((f) => f.id === profilo?.fascia_id)} />
       </p>
 
+      {mostraPromemoria && daConfermare && (
+        <div className="scheda promemoria">
+          <h2><CalendarCheck size={22} aria-hidden /> Conferma le presenze</h2>
+          <p>Settimana {daConfermare.numero}: entro {scadenzaTesto(daConfermare.scadenza_presenze)}.</p>
+          <Link to="/presenze" className="pulsante piccolo">Conferma ora</Link>
+        </div>
+      )}
+
       {giorno ? (
         <div className="scheda">
           <h2><Sun size={22} aria-hidden /> Giorno {giorno.n} di {giorno.totale}</h2>
@@ -44,6 +79,33 @@ export default function Oggi() {
         </div>
       ) : (
         <div className="scheda"><h2>Oratorio Estivo 2027</h2><p className="sotto">Grazie per il servizio di quest'estate!</p></div>
+      )}
+
+      {turni.length > 0 && (
+        <section className="scheda">
+          <h2><Users size={22} aria-hidden /> I miei turni di oggi</h2>
+          <ul className="lista">
+            {turni.map((t) => (
+              <li key={t.id}>
+                <strong>{servizi.find((s) => s.id === t.servizio_id)?.nome}</strong>
+                <span className="sotto" style={{ display: 'block' }}>{fasceOrarie.find((f) => f.id === t.fascia_oraria_id)?.nome} · {SEDI[t.sede]}</span>
+              </li>
+            ))}
+          </ul>
+          <Link to="/info/turni">Tutti i turni</Link>
+        </section>
+      )}
+
+      {labs.length > 0 && (
+        <section className="scheda">
+          <h2><Palette size={22} aria-hidden /> I miei laboratori di oggi</h2>
+          <ul className="lista">
+            {labs.map((l) => (
+              <li key={l.id}><strong>{l.nome}</strong><span className="sotto" style={{ display: 'block' }}>{[orarioLab(l), l.luogo].filter(Boolean).join(' · ')}</span></li>
+            ))}
+          </ul>
+          <Link to="/info/laboratori">Tutti i laboratori</Link>
+        </section>
       )}
 
       {settimana && (

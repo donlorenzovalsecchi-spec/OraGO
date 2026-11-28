@@ -11,7 +11,7 @@ description: Come modificare tabelle, permessi RLS e funzioni del database Supab
 3. Nelle policy usa `(select auth.uid())` e `(select public.is_coordinatore())` (tra parentesi con select: più veloce).
 4. Funzioni: `security definer set search_path = ''`, nomi qualificati (`public.tabella`), `revoke execute … from public, anon`.
 5. Indice su ogni chiave esterna.
-6. Dopo ogni migrazione: `get_advisors` (security e performance). Gli avvisi su `is_coordinatore`, `is_adulto`, `mio_profilo_id`, `aggiorna_mia_foto`, `rubrica_elenco` eseguibili da authenticated sono voluti.
+6. Dopo ogni migrazione: `get_advisors` (security e performance). Gli avvisi su `is_coordinatore`, `is_adulto`, `mio_profilo_id`, `aggiorna_mia_foto`, `rubrica_elenco`, `nomi_profili`, `presenze_aperte`, `settimana_aperta` eseguibili da authenticated sono voluti.
 7. Nessun dato personale nelle migrazioni (il repository è pubblico). I dati reali si inseriscono dall'app.
 
 ## Funzioni di ruolo
@@ -24,7 +24,8 @@ description: Come modificare tabelle, permessi RLS e funzioni del database Supab
 - I profili si creano solo dal coordinatore (app → Utenti o Importa).
 
 ## Schema per ruolo (dal BRIEF)
-"Tutti" = autenticati; "Coord." = coordinatore. Vedi la tabella completa in `docs/BRIEF.md` › Modello dati. Fase 1 già creata: fasce, profili, settimane, fasce_orarie, ambiti_rubrica, rubrica, programmi, bucket `foto`.
+"Tutti" = autenticati; "Coord." = coordinatore. Vedi la tabella completa in `docs/BRIEF.md` › Modello dati. Fase 1: fasce, profili, settimane, fasce_orarie, ambiti_rubrica, rubrica, programmi, bucket `foto`.
+Fase 2: presenze (+ presenze_conferme, scadenza con `presenze_aperte(giorno)` / `settimana_aperta(n)`), laboratori, laboratori_animatori, servizi, turni. I nomi delle persone assegnate si leggono con `nomi_profili(ids)` (solo nome e cognome).
 
 ## Provare i permessi
 Con `execute_sql`, in una transazione annullata:

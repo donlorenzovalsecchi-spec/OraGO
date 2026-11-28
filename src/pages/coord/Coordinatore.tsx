@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom'
-import { BookUser, CalendarDays, ChevronRight, FileUp, Users } from 'lucide-react'
+import { BookUser, CalendarCheck, CalendarDays, ChevronRight, FileUp, ListChecks, Palette, Users, UsersRound } from 'lucide-react'
 
 const voci = [
+  { to: '/coord/presenze', label: 'Presenze', sotto: 'Griglia, totali, chi non ha confermato, export', icona: CalendarCheck },
   { to: '/coord/utenti', label: 'Utenti', sotto: 'Animatori, volontari e coordinatori', icona: Users },
   { to: '/coord/import', label: 'Importa utenti', sotto: 'Da file Excel o CSV', icona: FileUp },
   { to: '/coord/rubrica', label: 'Rubrica', sotto: 'Ambiti e responsabili', icona: BookUser },
   { to: '/coord/programmi', label: 'Programmi', sotto: 'Schede settimanali', icona: CalendarDays },
+  { to: '/coord/laboratori', label: 'Laboratori', sotto: 'Orari, responsabili, animatori assegnati', icona: Palette },
+  { to: '/coord/turni', label: 'Turni di servizio', sotto: 'Per giorno e sede, import da Excel/CSV', icona: UsersRound },
+  { to: '/coord/liste', label: 'Liste', sotto: 'Servizi e fasce orarie', icona: ListChecks },
 ]
 
 export default function Coordinatore() {
@@ -24,7 +28,7 @@ export default function Coordinatore() {
           </Link>
         ))}
       </nav>
-      <p className="sotto">Presenze, segnalazioni, verifiche e notifiche arriveranno nelle prossime fasi.</p>
+      <p className="sotto">Segnalazioni, verifiche e notifiche arriveranno nella prossima fase.</p>
     </>
   )
 }

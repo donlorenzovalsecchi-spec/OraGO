@@ -53,3 +53,28 @@ export interface Programma {
 }
 
 export const SEDI = { Luino: 'Oratorio San Luigi, Luino', Creva: 'Oratorio di Creva' } as const
+
+export interface FasciaOraria { id: number; nome: string; ordine: number; attiva: boolean }
+export interface Servizio { id: number; nome: string; ordine: number; attivo: boolean }
+export type Sede = 'Luino' | 'Creva'
+
+export interface Presenza { id: string; profilo_id: string; giorno: string; fascia_oraria_id: number }
+export interface Conferma { profilo_id: string; settimana: number; confermata_il: string }
+
+export interface Laboratorio {
+  id: string
+  nome: string
+  sede: Sede
+  giorni: number[]
+  ora_inizio: string | null
+  ora_fine: string | null
+  luogo: string | null
+  responsabile: string | null
+  materiale: string | null
+  attivo: boolean
+}
+
+export interface Turno { id: string; giorno: string; sede: Sede; servizio_id: number; fascia_oraria_id: number; profilo_id: string }
+export interface NomeProfilo { id: string; nome: string; cognome: string }
+
+export const GIORNI_SETTIMANA = ['', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'] as const

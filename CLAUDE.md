@@ -22,6 +22,6 @@ Usale sempre: `oratorio-design` (UI), `supabase-db` (database), `nuovo-modulo` (
 
 ## Stato delle fasi
 - [x] Fase 1 – Base: accesso con codice, profili e foto, utenti e import Excel/CSV, rubrica con ambiti, programmi, PWA e guida all'installazione.
-- [ ] Fase 2 – Organizzazione: presenze con scadenza, laboratori, turni, import turni.
+- [x] Fase 2 – Organizzazione: presenze con scadenza e promemoria, laboratori, turni, import turni, liste servizi/fasce orarie, griglia presenze con export.
 - [ ] Fase 3 – Ascolto: segnalazioni (Buone azioni), verifiche settimanale e finale, notifiche push, area coordinatore con filtri ed export.
 - [ ] Fase 4 – Prova (maggio) · Fase 5 – Avvio · Fase 6 – Chiusura e cancellazione dati (30/09/2027).

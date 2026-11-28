@@ -213,3 +213,22 @@ table.tabella { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .gira { animation: gira 1s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
+
+/* Griglia presenze */
+.griglia-presenze { display: grid; gap: 8px; align-items: center; }
+.griglia-presenze .intestazione { font-size: 0.8rem; font-weight: 700; text-align: center; color: var(--testo-2); }
+.griglia-presenze .giorno { font-weight: 700; text-transform: capitalize; }
+.cella {
+  min-height: 48px; border-radius: var(--raggio-s); border: 1.5px solid var(--bordo); background: var(--superficie);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff;
+  transition: background 0.12s, border-color 0.12s;
+}
+.cella[aria-pressed='true'] { background: var(--accento); border-color: var(--accento); }
+.cella:disabled { cursor: default; opacity: 0.75; }
+.evidenza { border: 2px solid var(--accento); }
+.etichetta { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accento-tenue); color: var(--accento-testo); }
+.tabella th.ruotata { font-size: 0.75rem; }
+.tabella td.si { background: var(--accento-tenue); text-align: center; font-weight: 700; color: var(--accento-testo); }
+.tabella td.num, .tabella th.num { text-align: center; font-variant-numeric: tabular-nums; }
+.tabella tfoot td { font-weight: 800; border-top: 2px solid var(--bordo); }
+.tabella .fisso { position: sticky; left: 0; background: var(--superficie); z-index: 1; }
