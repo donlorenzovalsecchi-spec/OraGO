@@ -45,12 +45,12 @@ export default function Iscrizioni() {
 
   function esporta() {
     const intest = ['Cognome', 'Nome', 'Tipo', 'Fascia', 'Telefono', 'Data di nascita', 'Età', 'Residenza', 'Contatto emergenza', 'Telefono emergenza',
-      'Scuola', 'Classe', 'Sport', 'Hobby', 'Punti di forza', 'Fragilità', 'Note per i coordinatori', 'Maglia', 'Pantaloncini', 'Disponibilità', 'Iscrizione il']
+      'Scuola', 'Classe', 'Sport', 'Hobby', 'Strumento', 'Punti di forza', 'Fragilità', 'Note per i coordinatori', 'Maglia', 'Pantaloncini', 'Disponibilità', 'Iscrizione il']
     const righe = filtrati.map((p) => {
       const a = ana.get(p.id)
       return [p.cognome, p.nome, p.tipo, fasce.find((f) => f.id === p.fascia_id)?.nome ?? '', p.telefono,
         a ? dataIt(a.data_nascita) : '', a ? eta(a.data_nascita) : '', a?.residenza, a?.emergenza_nome, a?.emergenza_telefono,
-        a?.scuola, a?.classe, a?.sport, a?.hobby, a?.punti_forza, a?.fragilita, a?.note_coordinatori, a?.taglia_maglia, a?.taglia_pantaloncini,
+        a?.scuola, a?.classe, a?.sport, a?.hobby, a?.strumento, a?.punti_forza, a?.fragilita, a?.note_coordinatori, a?.taglia_maglia, a?.taglia_pantaloncini,
         riassuntoDisp(dispDi(p.id), settimane, fasceOrarie), a ? dataIt(a.completata_il.slice(0, 10)) : 'non completata']
     })
     scaricaCsv('iscrizioni.csv', [intest, ...righe])
@@ -106,6 +106,7 @@ export default function Iscrizioni() {
               {(a.scuola || a.classe) && <li><div className="sotto">Scuola</div>{[a.scuola, a.classe].filter(Boolean).join(', ')}</li>}
               {a.sport && <li><div className="sotto">Sport</div>{a.sport}</li>}
               {a.hobby && <li><div className="sotto">Hobby</div>{a.hobby}</li>}
+              {a.strumento && <li><div className="sotto">Strumento</div>{a.strumento}</li>}
               {a.punti_forza && <li><div className="sotto">Punti di forza</div>{a.punti_forza}</li>}
               {a.fragilita && <li><div className="sotto">Fragilità</div>{a.fragilita}</li>}
               {a.note_coordinatori && <li><div className="sotto">Per il don e i coordinatori</div>{a.note_coordinatori}</li>}

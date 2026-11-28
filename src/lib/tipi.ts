@@ -136,6 +136,7 @@ export interface Anagrafica {
   classe: string | null
   sport: string | null
   hobby: string | null
+  strumento: string | null
   punti_forza: string | null
   fragilita: string | null
   note_coordinatori: string | null
