@@ -37,7 +37,8 @@ export default function GestioneLaboratori() {
     setInvio(true)
     setErrore('')
     const { id, animatori, ...d } = bozza
-    const dati = { ...d, ora_inizio: d.ora_inizio || null, ora_fine: d.ora_fine || null, luogo: d.luogo || null, responsabile: d.responsabile || null, materiale: d.materiale || null }
+    // Solo le colonne della tabella: il laboratorio caricato ha anche campi calcolati (mio, animatori…)
+    const dati = { nome: d.nome, sede: d.sede, giorni: d.giorni, attivo: d.attivo, ora_inizio: d.ora_inizio || null, ora_fine: d.ora_fine || null, luogo: d.luogo || null, responsabile: d.responsabile || null, materiale: d.materiale || null }
     try {
       let labId = id
       if (id) {
