@@ -12,6 +12,8 @@ interface Stato {
   fasceOrarie: FasciaOraria[]
   isCoordinatore: boolean
   isAdulto: boolean
+  /** Ha completato l'iscrizione (anagrafica e disponibilità) */
+  iscritto: boolean
   ricarica: () => Promise<void>
   esci: () => Promise<void>
 }
@@ -25,6 +27,7 @@ export function SessioneProvider({ children }: { children: ReactNode }) {
   const [settimane, setSettimane] = useState<Settimana[]>([])
   const [fasceOrarie, setFasceOrarie] = useState<FasciaOraria[]>([])
   const [caricamento, setCaricamento] = useState(true)
+  const [iscritto, setIscritto] = useState(false)
 
   const carica = useCallback(async (s: Session | null) => {
     if (!s) {
@@ -40,6 +43,10 @@ export function SessioneProvider({ children }: { children: ReactNode }) {
     ])
     const pr = (p.data as Profilo | null) ?? null
     setProfilo(pr?.attivo ? pr : null)
+    if (pr?.attivo) {
+      const { data: a } = await supabase.from('anagrafiche').select('profilo_id').eq('profilo_id', pr.id).maybeSingle()
+      setIscritto(!!a)
+    }
     setFasce((f.data as Fascia[]) ?? [])
     setSettimane((w.data as Settimana[]) ?? [])
     setFasceOrarie((o.data as FasciaOraria[]) ?? [])
@@ -70,6 +77,7 @@ export function SessioneProvider({ children }: { children: ReactNode }) {
     fasceOrarie,
     isCoordinatore: profilo?.ruolo === 'coordinatore',
     isAdulto: profilo?.ruolo === 'coordinatore' || profilo?.tipo === 'volontario',
+    iscritto,
     ricarica: () => carica(sessione),
     esci: async () => {
       await supabase.auth.signOut()

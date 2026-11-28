@@ -62,6 +62,7 @@ export default function Profilo() {
         </ul>
         <p className="sotto">Per correggere i tuoi dati chiedi al coordinatore.</p>
       </div>
+      <Link to="/profilo/iscrizione" className="pulsante secondario pieno" style={{ marginBottom: 12 }}>La mia iscrizione e disponibilità</Link>
       <div className="scheda"><ImpostaPassword email={profilo.email} /></div>
       <div className="scheda"><AttivaNotifiche /></div>
       <div className="pila">

@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
-import { Bell, ClipboardCheck, Megaphone, BookUser, CalendarCheck, CalendarDays, ChevronRight, FileUp, ListChecks, Palette, Users, UsersRound } from 'lucide-react'
+import { Bell, ClipboardCheck, Megaphone, BookUser, CalendarCheck, CalendarDays, ChevronRight, FileUp, Flag, IdCard, ListChecks, Palette, Users, UsersRound } from 'lucide-react'
 
 const voci = [
   { to: '/coord/segnalazioni', label: 'Segnalazioni', sotto: 'Nuove e gestite, note, export', icona: Megaphone },
   { to: '/coord/verifiche', label: 'Verifiche', sotto: 'Medie, commenti, chi manca, domande', icona: ClipboardCheck },
   { to: '/coord/notifiche', label: 'Invia notifica', sotto: 'Avvisi push a tutti o a gruppi', icona: Bell },
   { to: '/coord/presenze', label: 'Presenze', sotto: 'Griglia, totali, chi non ha confermato, export', icona: CalendarCheck },
+  { to: '/coord/iscrizioni', label: 'Iscrizioni', sotto: 'Anagrafica, disponibilità, taglie, export', icona: IdCard },
+  { to: '/coord/squadre', label: 'Squadre', sotto: 'Squadre per fascia e animatori assegnati', icona: Flag },
   { to: '/coord/utenti', label: 'Utenti', sotto: 'Animatori, volontari e coordinatori', icona: Users },
   { to: '/coord/import', label: 'Importa utenti', sotto: 'Da file Excel o CSV', icona: FileUp },
   { to: '/coord/rubrica', label: 'Rubrica', sotto: 'Ambiti e responsabili', icona: BookUser },

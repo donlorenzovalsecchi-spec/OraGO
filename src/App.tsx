@@ -17,6 +17,7 @@ import Avvisi from './pages/Avvisi'
 import Presenze from './pages/Presenze'
 import Laboratori from './pages/Laboratori'
 import Turni from './pages/Turni'
+import Iscrizione from './pages/Iscrizione'
 const Coordinatore = lazy(() => import('./pages/coord/Coordinatore'))
 const Utenti = lazy(() => import('./pages/coord/Utenti'))
 const ImportUtenti = lazy(() => import('./pages/coord/ImportUtenti'))
@@ -29,9 +30,11 @@ const Liste = lazy(() => import('./pages/coord/Liste'))
 const GestioneSegnalazioni = lazy(() => import('./pages/coord/GestioneSegnalazioni'))
 const GestioneVerifiche = lazy(() => import('./pages/coord/GestioneVerifiche'))
 const InviaNotifiche = lazy(() => import('./pages/coord/InviaNotifiche'))
+const Iscrizioni = lazy(() => import('./pages/coord/Iscrizioni'))
+const Squadre = lazy(() => import('./pages/coord/Squadre'))
 
 function Rotte() {
-  const { caricamento, sessione, profilo, esci } = useSessione()
+  const { caricamento, sessione, profilo, esci, iscritto, isCoordinatore } = useSessione()
   if (caricamento) return <Caricamento />
   if (!sessione)
     return (
@@ -48,6 +51,14 @@ function Rotte() {
         <button className="pulsante pieno" onClick={esci}>Esci</button>
       </div>
     )
+  // Primo accesso: l'iscrizione è obbligatoria (i coordinatori possono farla dal Profilo)
+  if (!iscritto && !isCoordinatore)
+    return (
+      <Routes>
+        <Route path="/come-installare" element={<div className="contenuto"><ComeInstallare /></div>} />
+        <Route path="*" element={<div className="contenuto" style={{ paddingBottom: 32 }}><Iscrizione primoAccesso /></div>} />
+      </Routes>
+    )
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -62,6 +73,7 @@ function Rotte() {
         <Route path="info/laboratori" element={<Laboratori />} />
         <Route path="info/turni" element={<Turni />} />
         <Route path="profilo" element={<Profilo />} />
+        <Route path="profilo/iscrizione" element={<Iscrizione />} />
         <Route path="come-installare" element={<ComeInstallare />} />
         <Route path="coord" element={<Suspense fallback={<Caricamento />}><SoloCoordinatore /></Suspense>}>
           <Route index element={<Coordinatore />} />
@@ -76,6 +88,8 @@ function Rotte() {
           <Route path="segnalazioni" element={<GestioneSegnalazioni />} />
           <Route path="verifiche" element={<GestioneVerifiche />} />
           <Route path="notifiche" element={<InviaNotifiche />} />
+          <Route path="iscrizioni" element={<Iscrizioni />} />
+          <Route path="squadre" element={<Squadre />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
