@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Download, History, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { useSessione } from '../../context/Sessione'
 import { supabase } from '../../lib/supabase'
-import { calcolaClassifica, caricaPunteggi, PREMIO_BUONE_AZIONI, settimaneFinite, vincitoriBuoneAzioni } from '../../lib/giochi'
+import { calcolaClassifica, caricaPunteggi, PREMIO_BUONE_AZIONI, settimaneFinite, unisciSquadre, vincitoriBuoneAzioni } from '../../lib/giochi'
 import { caricaNomi, nomeCompleto } from '../../lib/nomi'
 import { dataOra, giornoBreve } from '../../lib/date'
 import { dataIt, scaricaCsv } from '../../lib/esporta'
@@ -18,6 +18,7 @@ export default function StoricoClassifica() {
   const [fascia, setFascia] = useState(profilo?.fascia_id ?? fasce[0]?.id ?? 0)
   const [squadre, setSquadre] = useState<Squadra[]>([])
   const [punteggi, setPunteggi] = useState<Punteggio[] | null>(null)
+  const [tutti, setTutti] = useState<Punteggio[]>([])
   const [storico, setStorico] = useState<StoricoPunteggio[]>([])
   const [nomi, setNomi] = useState<Map<string, NomeProfilo>>(new Map())
   const [modifiche, setModifiche] = useState<Record<string, string | undefined>>({})
@@ -26,14 +27,15 @@ export default function StoricoClassifica() {
 
   const carica = useCallback(async () => {
     try {
-      const [s, p] = await Promise.all([
-        supabase.from('squadre').select('*').eq('fascia_id', fascia).order('ordine'),
-        caricaPunteggi(fascia),
-      ])
+      const [s, t, p] = await Promise.all([
+        supabase.from('squadre').select('*').order('ordine'),
+        caricaPunteggi(),
+      ]).then(([s, t]) => [s, t, t.filter((x) => x.fascia_id === fascia)] as const)
       const st = p.length ? await supabase.from('punteggi_storico').select('*').in('punteggio_id', p.map((x) => x.id)).order('il') : { data: [] }
       const ids = [...p.flatMap((x) => [x.inserito_da, x.modificato_da]), ...((st.data as StoricoPunteggio[]) ?? []).map((x) => x.autore_id)].filter((x): x is string => !!x)
       setSquadre((s.data as Squadra[]) ?? [])
       setPunteggi(p)
+      setTutti(t)
       setStorico((st.data as StoricoPunteggio[]) ?? [])
       setNomi(await caricaNomi(ids))
     } catch (e) {
@@ -60,9 +62,10 @@ export default function StoricoClassifica() {
   }
 
   if (!punteggi) return <Caricamento />
-  const attive = squadre.filter((s) => s.attiva)
-  const classifica = calcolaClassifica(attive, punteggi, settimane)
-  const premi = settimaneFinite(settimane).map((s) => ({ s, vincitori: vincitoriBuoneAzioni(attive, punteggi, s) }))
+  // Classifica e premi sono di tutte le fasce insieme (squadre con lo stesso nome sommate)
+  const unite = unisciSquadre(squadre.filter((s) => s.attiva), tutti)
+  const classifica = calcolaClassifica(unite.squadre, unite.punteggi, settimane)
+  const premi = settimaneFinite(settimane).map((s) => ({ s, vincitori: vincitoriBuoneAzioni(unite.squadre, unite.punteggi, s) }))
 
   return (
     <>
@@ -75,7 +78,7 @@ export default function StoricoClassifica() {
       </div>
       <Messaggio tipo="errore">{errore}</Messaggio>
       <div className="scheda">
-        <p style={{ margin: 0 }}>{classifica.map((r) => `${r.posizione}º ${r.squadra.nome} ${r.punti}`).join(' · ') || 'Nessuna squadra.'}</p>
+        <p style={{ margin: 0 }}><strong>Totale di tutte le fasce:</strong> {classifica.map((r) => `${r.posizione}º ${r.squadra.nome} ${r.punti}`).join(' · ') || 'Nessuna squadra.'}</p>
         {premi.length > 0 && (
           <p className="sotto" style={{ margin: '8px 0 0' }}>Premi buone azioni (+{PREMIO_BUONE_AZIONI}): {premi.map(({ s, vincitori }) => `sett. ${s.numero} ${vincitori.map(nomeSq).join(' e ') || 'nessuno'}`).join(' · ')}</p>
         )}
