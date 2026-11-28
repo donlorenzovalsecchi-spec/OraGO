@@ -28,20 +28,28 @@ interface Iscrizione { id: string; endpoint: string; p256dh: string; auth: strin
 
 async function invia(iscrizioni: Iscrizione[], payload: Record<string, unknown>) {
   const k = await chiavi()
-  webpush.setVapidDetails('mailto:noreply@oratorio-estivo.invalid', k.public_key, k.private_key)
+  // Apple (web.push.apple.com) rifiuta con 403 BadJwtToken un «subject» non valido, come un dominio .invalid:
+  // usiamo l'indirizzo pubblico dell'app.
+  webpush.setVapidDetails('https://donlorenzovalsecchi-spec.github.io/OraGO/', k.public_key, k.private_key)
   let ok = 0
+  let falliti = 0
   const scadute: string[] = []
   await Promise.all(iscrizioni.map(async (s) => {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 60 * 60 * 24, urgency: 'high' })
       ok++
     } catch (e) {
-      const code = (e as { statusCode?: number }).statusCode
-      if (code === 404 || code === 410) scadute.push(s.id)
+      const err = e as { statusCode?: number; body?: string; message?: string }
+      if (err.statusCode === 404 || err.statusCode === 410) scadute.push(s.id)
+      else {
+        falliti++
+        // Nel log solo il servizio (Apple, Google…) e l'errore, nessun dato della persona
+        console.error('push non inviata', new URL(s.endpoint).host, err.statusCode ?? '', err.body ?? err.message ?? '')
+      }
     }
   }))
   if (scadute.length) await admin.from('push_iscrizioni').delete().in('id', scadute)
-  return { ok, scadute: scadute.length }
+  return { ok, falliti, scadute: scadute.length }
 }
 
 Deno.serve(async (req) => {
@@ -61,7 +69,7 @@ Deno.serve(async (req) => {
     if (azione === 'prova') {
       const { data: subs } = await admin.from('push_iscrizioni').select('id, endpoint, p256dh, auth').eq('profilo_id', io.id)
       const r = await invia(subs ?? [], { titolo: 'Notifiche attive', testo: 'Riceverai qui gli avvisi dell\'Oratorio Estivo.', link: '/avvisi' })
-      return risposta({ dispositivi: r.ok })
+      return risposta({ dispositivi: r.ok, falliti: r.falliti })
     }
 
     // Nuova segnalazione: chi l'ha appena scritta avvisa i coordinatori (testo discreto, nessun contenuto)

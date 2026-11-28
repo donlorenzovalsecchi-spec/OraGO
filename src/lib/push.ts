@@ -20,7 +20,7 @@ export async function iscrizioneAttuale(): Promise<PushSubscription | null> {
 }
 
 /** Chiede il permesso (va chiamata dopo un tocco), iscrive il dispositivo e manda una notifica di prova */
-export async function attivaNotifiche(): Promise<void> {
+export async function attivaNotifiche(): Promise<{ dispositivi: number; falliti: number }> {
   if (!pushSupportate()) throw new Error('Questo browser non supporta le notifiche.')
   const permesso = await Notification.requestPermission()
   if (permesso !== 'granted') throw new Error('Permesso negato. Puoi riattivarlo dalle impostazioni del telefono per questa app.')
@@ -35,7 +35,8 @@ export async function attivaNotifiche(): Promise<void> {
     p_dispositivo: navigator.userAgent.slice(0, 200),
   })
   if (r.error) throw r.error
-  await supabase.functions.invoke('notifiche', { body: { azione: 'prova' } })
+  const p = await supabase.functions.invoke('notifiche', { body: { azione: 'prova' } })
+  return { dispositivi: p.data?.dispositivi ?? 0, falliti: p.data?.falliti ?? 0 }
 }
 
 export async function disattivaNotifiche(): Promise<void> {
