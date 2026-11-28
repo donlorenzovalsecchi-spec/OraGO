@@ -47,9 +47,14 @@ self.addEventListener('push', (e) => {
       body: d.testo ?? '',
       icon: 'brand/icon-192.png',
       badge: 'brand/favicon-48.png',
-      tag: d.id,
+      // Tag unico per ogni invio: con un tag già visto il telefono aggiornerebbe in silenzio
+      tag: d.id ?? `orago-${Date.now()}`,
+      renotify: true,
+      silent: false,
+      vibrate: [200, 100, 200],
+      timestamp: Date.now(),
       data: { link: d.link || '/avvisi' },
-    }),
+    } as NotificationOptions & { renotify: boolean; vibrate: number[]; timestamp: number }),
   )
 })
 
