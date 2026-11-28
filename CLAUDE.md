@@ -27,4 +27,6 @@ Usale sempre: `oratorio-design` (UI), `supabase-db` (database), `nuovo-modulo` (
 - [x] Fase 3 – Ascolto: segnalazioni (Buone azioni), verifiche settimanale e finale, notifiche push (Edge Function `notifiche`, chiavi VAPID nello schema `privato`), area coordinatore con filtri ed export.
 - [x] Navigazione: tasto indietro in testata nelle pagine annidate (`src/lib/navigazione.ts`), indietro del telefono e scorrimento dal bordo su iPhone.
 - [x] Foto: "Scatta foto" (fotocamera del telefono) o "Dalla galleria", nel profilo e in Area coordinatore › Utenti (`SceltaFoto`).
-- [ ] Fase 4 – Prova (maggio) · Fase 5 – Avvio · Fase 6 – Chiusura e cancellazione dati (30/09/2027).
+- [x] Preparazione fasi 4–6: Area coordinatore › Condividi l'app (QR code e locandina A4 stampabile) e › Chiusura (export presenze, totali per persona, verifiche senza nomi; cancellazione foto via Storage API e poi `chiusura_cancella_dati('CANCELLA')`, solo dopo la chiusura della verifica finale).
+- [ ] Fase 4 – Prova (maggio): test con 5–6 animatori e 2–3 volontari secondo la guida alla prova, riattivazione Supabase.
+- [ ] Fase 5 – Avvio (entro il 2 giugno 2027) · Fase 6 – Chiusura e cancellazione dati (entro il 30/09/2027).

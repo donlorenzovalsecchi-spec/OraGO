@@ -29,6 +29,8 @@ const Liste = lazy(() => import('./pages/coord/Liste'))
 const GestioneSegnalazioni = lazy(() => import('./pages/coord/GestioneSegnalazioni'))
 const GestioneVerifiche = lazy(() => import('./pages/coord/GestioneVerifiche'))
 const InviaNotifiche = lazy(() => import('./pages/coord/InviaNotifiche'))
+const CondividiApp = lazy(() => import('./pages/coord/CondividiApp'))
+const Chiusura = lazy(() => import('./pages/coord/Chiusura'))
 
 function Rotte() {
   const { caricamento, sessione, profilo, esci } = useSessione()
@@ -76,6 +78,8 @@ function Rotte() {
           <Route path="segnalazioni" element={<GestioneSegnalazioni />} />
           <Route path="verifiche" element={<GestioneVerifiche />} />
           <Route path="notifiche" element={<InviaNotifiche />} />
+          <Route path="condividi" element={<CondividiApp />} />
+          <Route path="chiusura" element={<Chiusura />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

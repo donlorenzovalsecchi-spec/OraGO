@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Bell, ClipboardCheck, Megaphone, BookUser, CalendarCheck, CalendarDays, ChevronRight, FileUp, ListChecks, Palette, Users, UsersRound } from 'lucide-react'
+import { Bell, ClipboardCheck, Megaphone, BookUser, CalendarCheck, CalendarDays, ChevronRight, FileUp, ListChecks, Palette, QrCode, ShieldAlert, Users, UsersRound } from 'lucide-react'
 
 const voci = [
   { to: '/coord/segnalazioni', label: 'Segnalazioni', sotto: 'Nuove e gestite, note, export', icona: Megaphone },
@@ -13,6 +13,8 @@ const voci = [
   { to: '/coord/laboratori', label: 'Laboratori', sotto: 'Orari, responsabili, animatori assegnati', icona: Palette },
   { to: '/coord/turni', label: 'Turni di servizio', sotto: 'Per giorno e sede, import da Excel/CSV', icona: UsersRound },
   { to: '/coord/liste', label: 'Liste', sotto: 'Servizi, fasce orarie, categorie delle segnalazioni', icona: ListChecks },
+  { to: '/coord/condividi', label: "Condividi l'app", sotto: 'QR code e locandina da stampare', icona: QrCode },
+  { to: '/coord/chiusura', label: 'Chiusura', sotto: 'Export finale e cancellazione dei dati', icona: ShieldAlert },
 ]
 
 export default function Coordinatore() {

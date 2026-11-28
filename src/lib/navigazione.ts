@@ -35,6 +35,8 @@ const TITOLI: Record<string, string> = {
   '/coord/segnalazioni': 'Segnalazioni',
   '/coord/verifiche': 'Verifiche',
   '/coord/notifiche': 'Invia notifiche',
+  '/coord/condividi': "Condividi l'app",
+  '/coord/chiusura': 'Chiusura',
 }
 
 export function titoloPagina(percorso: string) {

@@ -252,3 +252,28 @@ table.tabella { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .stelle button[aria-pressed='true'] { background: var(--accento); border-color: var(--accento); color: #fff; }
 .barra-media { height: 8px; border-radius: 999px; background: var(--bordo); overflow: hidden; }
 .barra-media > span { display: block; height: 100%; background: var(--accento); }
+
+/* ---------- Locandina con QR code ---------- */
+.locandina { text-align: center; }
+.locandina-logo { display: flex; justify-content: center; margin-bottom: 8px; }
+.locandina-titolo { justify-content: center; font-size: 2.2rem; margin: 0; }
+.locandina-sotto { color: var(--testo-2); margin-top: 4px; }
+.locandina-qr { width: min(100%, 300px); margin: 12px auto; border-radius: 8px; background: #fff; }
+.locandina-url { font-size: 0.85rem; word-break: break-all; color: var(--testo-2); }
+.locandina-passi { text-align: left; max-width: 440px; margin: 16px auto 0; padding-left: 1.3em; }
+.locandina-passi li { margin-bottom: 10px; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; color: #000 !important; }
+  .testata, .barra, .non-stampare, .aggiornamento { display: none !important; }
+  .contenuto { padding: 0 !important; max-width: none; }
+  .scheda { box-shadow: none !important; border: 0 !important; background: #fff !important; }
+  .logo-scuro { display: none !important; }
+  .logo-chiaro { display: block !important; }
+  .locandina { color: #000; }
+  .locandina-titolo { font-size: 3rem; }
+  .locandina-qr { width: 9cm; }
+  .locandina-sotto, .locandina-url { color: #333; }
+  .locandina-passi { font-size: 1.1rem; max-width: 15cm; }
+}
