@@ -64,6 +64,26 @@ Deno.serve(async (req) => {
       return risposta({ dispositivi: r.ok })
     }
 
+    // Nuova segnalazione: chi l'ha appena scritta avvisa i coordinatori (testo discreto, nessun contenuto)
+    if (azione === 'segnalazione') {
+      const { data: seg } = await admin.from('segnalazioni').select('id, autore_id, gravita, created_at')
+        .eq('id', String(corpo.segnalazione_id ?? '')).maybeSingle()
+      if (!seg || seg.autore_id !== io.id) return risposta({ errore: 'Segnalazione non trovata' }, 404)
+      if (Date.now() - new Date(seg.created_at).getTime() > 5 * 60 * 1000) return risposta({ errore: 'Segnalazione non recente' }, 400)
+      const { data: coord } = await admin.from('profili').select('id').eq('attivo', true).eq('ruolo', 'coordinatore')
+      const ids = (coord ?? []).map((p) => p.id).filter((id) => id !== io.id)
+      const { data: subs } = ids.length
+        ? await admin.from('push_iscrizioni').select('id, endpoint, p256dh, auth').in('profilo_id', ids)
+        : { data: [] }
+      const r = await invia(subs ?? [], {
+        id: `segnalazione-${seg.id}`,
+        titolo: seg.gravita === 'urgente' ? 'Segnalazione urgente' : 'Nuova segnalazione',
+        testo: 'Apri OraGO per leggerla.',
+        link: '/coord/segnalazioni',
+      })
+      return risposta({ persone: ids.length, dispositivi: r.ok })
+    }
+
     // Invio: solo il coordinatore
     if (io.ruolo !== 'coordinatore') return risposta({ errore: 'Solo il coordinatore può inviare notifiche' }, 403)
     if (azione === 'nota_home') {
