@@ -95,7 +95,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .testata .titolo { font-weight: 800; flex: 1; font-size: 1.05rem; }
 .contenuto {
   flex: 1; width: 100%; max-width: 640px; margin: 0 auto;
-  padding: var(--spazio) var(--spazio) calc(var(--barra-h) + env(safe-area-inset-bottom) + 24px);
+  padding: 20px var(--spazio) calc(var(--barra-h) + env(safe-area-inset-bottom) + 24px);
 }
 .barra {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
@@ -173,6 +173,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lista { list-style: none; margin: 0; padding: 0; }
 .lista > li { padding: 12px 0; border-bottom: 1px solid var(--bordo); }
 .lista > li:last-child { border-bottom: 0; }
+/* Elenco dentro un riquadro: stesso margine interno degli altri riquadri */
+.lista.scheda { padding: 4px var(--spazio); }
 .voce-menu {
   display: flex; align-items: center; gap: 12px; padding: 14px 0; color: inherit; text-decoration: none;
   border-bottom: 1px solid var(--bordo); min-height: 56px;
