@@ -3,16 +3,16 @@ import { Link } from 'react-router-dom'
 import { Heart, Plus, Trophy } from 'lucide-react'
 import { useSessione } from '../context/Sessione'
 import { supabase } from '../lib/supabase'
-import { calcolaClassifica, caricaPunteggi, classificaBuoneAzioni, isSegnapunti, PREMIO_BUONE_AZIONI } from '../lib/giochi'
+import { calcolaClassifica, caricaPunteggi, classificaBuoneAzioni, isSegnapunti, PREMIO_BUONE_AZIONI, unisciSquadre } from '../lib/giochi'
 import { giornoBreve } from '../lib/date'
 import { messaggioErrore } from '../lib/errori'
 import type { Punteggio, Squadra } from '../lib/tipi'
 import { Caricamento, Messaggio } from '../components/Comuni'
 
-/** Classifica delle squadre di una fascia, con gli ultimi risultati */
+/** Classifica delle squadre: totale di tutte le fasce (i Gialli di ogni fascia sommati, ecc.), con gli ultimi risultati */
 export default function Classifica() {
   const { profilo, fasce, settimane, isCoordinatore } = useSessione()
-  const [fascia, setFascia] = useState(profilo?.fascia_id ?? fasce[0]?.id ?? 0)
+  const fascia = profilo?.fascia_id ?? fasce[0]?.id ?? 0
   const [squadre, setSquadre] = useState<Squadra[] | null>(null)
   const [punteggi, setPunteggi] = useState<Punteggio[]>([])
   const [segna, setSegna] = useState(false)
@@ -23,11 +23,10 @@ export default function Classifica() {
   }, [profilo, isCoordinatore])
 
   useEffect(() => {
-    if (!fascia) return
     let vivo = true
     Promise.all([
-      supabase.from('squadre').select('*').eq('fascia_id', fascia).eq('attiva', true).order('ordine'),
-      caricaPunteggi(fascia),
+      supabase.from('squadre').select('*').eq('attiva', true).order('ordine'),
+      caricaPunteggi(),
     ]).then(([s, p]) => {
       if (!vivo) return
       if (s.error) setErrore(messaggioErrore(s.error))
@@ -35,11 +34,13 @@ export default function Classifica() {
       setPunteggi(p)
     }).catch((e) => vivo && setErrore(messaggioErrore(e)))
     return () => { vivo = false }
-  }, [fascia])
+  }, [])
 
   const [adesso] = useState(() => Date.now())
-  const classifica = squadre ? calcolaClassifica(squadre, punteggi, settimane, adesso) : []
-  const buone = squadre ? classificaBuoneAzioni(squadre, punteggi) : []
+  const unite = squadre ? unisciSquadre(squadre, punteggi) : null
+  const classifica = unite ? calcolaClassifica(unite.squadre, unite.punteggi, settimane, adesso) : []
+  const buone = unite ? classificaBuoneAzioni(unite.squadre, unite.punteggi) : []
+  const nomeFascia = (id: number) => fasce.find((f) => f.id === id)?.nome ?? ''
   const ultimi = punteggi.filter((p) => !p.annullato)
   // Risultati raggruppati per gioco, i più recenti prima
   const gruppi = [...new Map(ultimi.map((p) => [p.risultato_id, ultimi.filter((x) => x.risultato_id === p.risultato_id)])).values()].slice(0, 15)
@@ -47,12 +48,7 @@ export default function Classifica() {
   return (
     <>
       <h1>Classifica</h1>
-      <div className="campo">
-        <label htmlFor="cl-fascia">Fascia</label>
-        <select id="cl-fascia" value={fascia} onChange={(e) => { setSquadre(null); setFascia(Number(e.target.value)) }}>
-          {fasce.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
-        </select>
-      </div>
+      <p className="sotto" style={{ marginTop: 0 }}>Ogni squadra somma i punti di tutte le fasce.</p>
       <Messaggio tipo="errore">{errore}</Messaggio>
       {isCoordinatore && (
         <Link to={`/info/classifica/risultato?fascia=${fascia}&modo=buone`} className="pulsante secondario pieno" style={{ marginBottom: 12 }}>
@@ -65,7 +61,7 @@ export default function Classifica() {
         </Link>
       )}
       {!squadre ? <Caricamento /> : squadre.length === 0 ? (
-        <p className="vuoto">Le squadre di questa fascia non sono ancora state create.</p>
+        <p className="vuoto">Le squadre non sono ancora state create.</p>
       ) : (
         <section className="scheda">
           <h2><Trophy size={22} aria-hidden /> Classifica generale</h2>
@@ -103,7 +99,7 @@ export default function Classifica() {
           <ul className="lista">
             {gruppi.map((g) => (
               <li key={g[0].risultato_id}>
-                <strong>{g[0].nome_gioco}</strong>{g[0].categoria === 'buone_azioni' && <span className="badge ok" style={{ marginLeft: 6 }}>Buone azioni</span>} <span className="sotto">· {giornoBreve(g[0].giorno)}</span>
+                <strong>{g[0].nome_gioco}</strong> <span className="sotto">· {nomeFascia(g[0].fascia_id)}</span>{g[0].categoria === 'buone_azioni' && <span className="badge ok" style={{ marginLeft: 6 }}>Buone azioni</span>} <span className="sotto">· {giornoBreve(g[0].giorno)}</span>
                 {g[0].motivo && <span className="sotto" style={{ display: 'block' }}>{g[0].motivo}</span>}
                 <span style={{ display: 'block', fontSize: '0.92rem' }}>
                   {[...g].sort((a, b) => (a.posizione ?? 99) - (b.posizione ?? 99)).map((p) =>

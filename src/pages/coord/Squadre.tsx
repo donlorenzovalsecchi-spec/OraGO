@@ -74,7 +74,7 @@ export default function Squadre() {
   return (
     <>
       <h1>Squadre</h1>
-      <p className="sotto">Le squadre servono anche per la classifica. Accanto a ogni animatore c'è la disponibilità data all'iscrizione, con le iniziali delle fasce orarie.</p>
+      <p className="sotto">Ogni fascia parte con Gialli, Rossi, Verdi e Blu. In classifica le squadre con lo stesso nome sommano i punti di tutte le fasce: se rinomini una squadra, fallo in tutte le fasce. Accanto a ogni animatore c'è la disponibilità data all'iscrizione, con le iniziali delle fasce orarie.</p>
       <Messaggio tipo="errore">{errore}</Messaggio>
       <div className="campo">
         <label htmlFor="sq-fascia">Fascia</label>
@@ -85,6 +85,11 @@ export default function Squadre() {
 
       <section className="scheda">
         <h2>Squadre della fascia</h2>
+        {diFascia.length === 0 && (
+          <button type="button" className="pulsante secondario pieno" style={{ marginBottom: 8 }} onClick={() => esegui(supabase.rpc('ripristina_squadre_predefinite'))}>
+            Crea Gialli, Rossi, Verdi e Blu
+          </button>
+        )}
         <ul className="lista">
           {diFascia.map((s) => (
             <li key={s.id} className="riga">

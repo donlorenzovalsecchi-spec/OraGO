@@ -102,13 +102,33 @@ export async function isSegnapunti(profiloId: string, coordinatore: boolean): Pr
   return !!data
 }
 
-/** Tutti i punteggi di una fascia (a pagine da 1000) */
-export async function caricaPunteggi(fasciaId: number): Promise<Punteggio[]> {
+/** Tutti i punteggi, di una fascia o di tutte (a pagine da 1000) */
+export async function caricaPunteggi(fasciaId?: number): Promise<Punteggio[]> {
   const tutti: Punteggio[] = []
   for (let da = 0; ; da += 1000) {
-    const { data, error } = await supabase.from('punteggi').select('*').eq('fascia_id', fasciaId).order('created_at', { ascending: false }).range(da, da + 999)
+    let q = supabase.from('punteggi').select('*')
+    if (fasciaId) q = q.eq('fascia_id', fasciaId)
+    const { data, error } = await q.order('created_at', { ascending: false }).range(da, da + 999)
     if (error) throw error
     tutti.push(...((data as Punteggio[]) ?? []))
     if (!data || data.length < 1000) return tutti
+  }
+}
+
+const chiaveNome = (nome: string) => nome.trim().toLowerCase()
+
+/**
+ * Squadre con lo stesso nome in fasce diverse (es. i Gialli di ogni fascia) diventano una squadra sola:
+ * i punteggi vengono riportati sulla prima, così la classifica mostra il totale di tutte le fasce.
+ */
+export function unisciSquadre(squadre: Squadra[], punteggi: Punteggio[]): { squadre: Squadra[]; punteggi: Punteggio[] } {
+  const prima = new Map<string, Squadra>()
+  for (const s of [...squadre].sort((a, b) => a.ordine - b.ordine || a.id - b.id)) {
+    if (!prima.has(chiaveNome(s.nome))) prima.set(chiaveNome(s.nome), { ...s, fascia_id: null })
+  }
+  const verso = new Map(squadre.map((s) => [s.id, prima.get(chiaveNome(s.nome))!.id]))
+  return {
+    squadre: [...prima.values()],
+    punteggi: punteggi.filter((p) => verso.has(p.squadra_id)).map((p) => ({ ...p, squadra_id: verso.get(p.squadra_id)! })),
   }
 }
