@@ -15,7 +15,7 @@ description: Pubblicazione su GitHub Pages, deploy delle Edge Function, variabil
 | Segreto | Dove va |
 |---|---|
 | Chiave SMTP Brevo | Supabase › Authentication › Emails › SMTP Settings |
-| Chiave privata VAPID | Supabase › Edge Functions › Secrets (`VAPID_PRIVATE_KEY`) |
+| Chiavi VAPID | generate dalla Edge Function `notifiche`, salvate nello schema `privato` del database: nessuna azione manuale |
 | service_role Supabase | non serve all'app; mai nel frontend |
 Indica sempre al coordinatore dove inserirli, non chiederglieli in chat.
 

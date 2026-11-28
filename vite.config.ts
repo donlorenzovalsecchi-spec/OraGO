@@ -29,38 +29,11 @@ export default defineConfig({
           { src: 'brand/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'brand/{simbolo,logo-completo}-*.png', 'brand/icon-*.png'],
-        navigateFallback: 'index.html',
-        runtimeCaching: [
-          {
-            // Letture dal database (programmi, rubrica, liste): rete prima, poi copia salvata se offline
-            urlPattern: ({ url, request }) =>
-              request.method === 'GET' && url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/rest/v1/'),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'dati',
-              networkTimeoutSeconds: 5,
-              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60 },
-              cacheableResponse: { statuses: [200] },
-            },
-          },
-          {
-            // Foto (URL firmati dello Storage)
-            urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/storage/v1/object/sign/'),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'foto',
-              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [200] },
-            },
-          },
-          {
-            urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
-            handler: 'CacheFirst',
-            options: { cacheName: 'font', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 } },
-          },
-        ],
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'brand/{simbolo,logo-completo}-*.png', 'brand/icon-*.png', 'brand/favicon-48.png'],
       },
     }),
   ],
