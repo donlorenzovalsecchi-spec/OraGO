@@ -27,6 +27,14 @@ import Timer from './pages/strumenti/Timer'
 import Dadi from './pages/strumenti/Dadi'
 import Segnapunti from './pages/strumenti/Segnapunti'
 import Sorteggio from './pages/strumenti/Sorteggio'
+import Psicologo from './pages/strumenti/Psicologo'
+import Animazione from './pages/strumenti/Animazione'
+import Lupus from './pages/strumenti/Lupus'
+import Infiltrato from './pages/strumenti/Infiltrato'
+import Mimo from './pages/strumenti/Mimo'
+import ParoleVietate from './pages/strumenti/ParoleVietate'
+import VentiDomande from './pages/strumenti/VentiDomande'
+import CapoOrchestra from './pages/strumenti/CapoOrchestra'
 const ArchivioGiochi = lazy(() => import('./pages/ArchivioGiochi'))
 const Quiz = lazy(() => import('./pages/Quiz'))
 const Tappabuchi = lazy(() => import('./pages/Tappabuchi'))
@@ -101,6 +109,14 @@ function Rotte() {
         <Route path="info/dadi" element={<Dadi />} />
         <Route path="info/segnapunti" element={<Segnapunti />} />
         <Route path="info/sorteggio" element={<Sorteggio />} />
+        <Route path="info/animazione/psicologo" element={<Psicologo />} />
+        <Route path="info/animazione" element={<Animazione />} />
+        <Route path="info/animazione/lupus" element={<Lupus />} />
+        <Route path="info/animazione/infiltrato" element={<Infiltrato />} />
+        <Route path="info/animazione/mimo" element={<Mimo />} />
+        <Route path="info/animazione/parole-vietate" element={<ParoleVietate />} />
+        <Route path="info/animazione/venti-domande" element={<VentiDomande />} />
+        <Route path="info/animazione/capo-orchestra" element={<CapoOrchestra />} />
         <Route path="info/archivio-giochi" element={<Suspense fallback={<Caricamento />}><ArchivioGiochi /></Suspense>} />
         <Route path="info/quiz" element={<Suspense fallback={<Caricamento />}><Quiz /></Suspense>} />
         <Route path="info/tappabuchi" element={<Suspense fallback={<Caricamento />}><Tappabuchi /></Suspense>} />
