@@ -389,7 +389,7 @@ fieldset .schede-giorni { flex-wrap: wrap; }
 .criterio-testo.coperto { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--testo-2); }
 .numero-grande { font-size: 1.6rem; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }
 
-/* Strumenti di animazione: carte grandi, parole vietate, contatore delle venti domande */
+/* Giochi di gruppo: carte grandi, parole vietate, contatore delle venti domande */
 .carta-parola { font-size: 1.9rem; font-weight: 800; line-height: 1.2; margin: 4px 0 12px; overflow-wrap: anywhere; }
 .carta-fronte { min-height: 42vh; display: flex; flex-direction: column; justify-content: center; }
 .carta-fronte .carta-parola { font-size: 2.8rem; }
