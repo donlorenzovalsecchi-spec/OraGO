@@ -30,7 +30,7 @@ async function giochiComeProgramma(settimana: number, fasciaId: number | null | 
   return ((data as Gioco[]) ?? []).map((g) => {
     const s = slot.find((x) => x.id === g.slot_id)!
     return {
-      id: g.id, settimana, fascia_id: g.fascia_id, giorno: s.giorno, ora_inizio: s.ora_inizio, ora_fine: s.ora_fine,
+      id: g.id, settimana, fascia_id: g.fascia_id, giorno: s.giorno, ora_inizio: g.ora_inizio ?? s.ora_inizio, ora_fine: g.ora_fine ?? s.ora_fine,
       attivita: `Gioco: ${g.nome}`, luogo: ((campi.data as { id: number; nome: string }[]) ?? []).find((c) => c.id === g.campo_id)?.nome ?? null,
       note: null, updated_at: g.created_at,
     }

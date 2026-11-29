@@ -87,7 +87,7 @@ export default function GestioneGiochi() {
           const s = slotDi(g)
           return (
             <div key={g.id} style={{ borderTop: '1px solid var(--bordo)', paddingTop: 8, marginTop: 8 }}>
-              {s && <p className="sotto" style={{ margin: 0, textTransform: 'capitalize' }}>{dataEstesa(s.giorno)} · {ora(s.ora_inizio)}–{ora(s.ora_fine)} · proposto da {nomi.get(g.proponente_id ?? '') ?? '—'}</p>}
+              {s && <p className="sotto" style={{ margin: 0, textTransform: 'capitalize' }}>{dataEstesa(s.giorno)} · {ora(g.ora_inizio ?? s.ora_inizio)}–{ora(g.ora_fine ?? s.ora_fine)} · proposto da {nomi.get(g.proponente_id ?? '') ?? '—'}</p>}
               <BadgeFascia fascia={fasce.find((f) => f.id === g.fascia_id)} />
               <SchedaGioco gioco={g} tipi={tipi} campi={campi} nomi={nomi} />
               <input aria-label="Nota per chi ha proposto" placeholder="Nota (facoltativa) per chi l'ha proposto" value={note[g.id] ?? ''} onChange={(e) => setNote({ ...note, [g.id]: e.target.value })} style={{ ...stileInput, width: '100%', marginBottom: 8 }} />

@@ -83,7 +83,7 @@ export default function Giochi() {
             const s = slot?.find((x) => x.id === g.slot_id)
             return (
               <div key={g.id}>
-                {s && <p className="sotto" style={{ margin: '8px 0 0', textTransform: 'capitalize' }}>{dataEstesa(s.giorno)} · {ora(s.ora_inizio)}–{ora(s.ora_fine)}</p>}
+                {s && <p className="sotto" style={{ margin: '8px 0 0', textTransform: 'capitalize' }}>{dataEstesa(s.giorno)} · {ora(g.ora_inizio ?? s.ora_inizio)}–{ora(g.ora_fine ?? s.ora_fine)}</p>}
                 <SchedaGioco gioco={g} tipi={tipi} campi={campi} nomi={nomi} mostraStato />
                 {g.stato === 'proposto' && (
                   <div className="fila-pulsanti" style={{ marginBottom: 8 }}>

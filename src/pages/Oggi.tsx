@@ -79,7 +79,7 @@ export default function Oggi() {
         const g = await caricaGiochi(sl.map((x) => x.id))
         setMieiGiochi(g.filter((x) => x.stato === 'approvato' && x.spiegatore_id === profilo.id)
           .map((x) => ({ g: x, s: sl.find((y) => y.id === x.slot_id)! }))
-          .sort((a, b) => a.s.ora_inizio.localeCompare(b.s.ora_inizio)))
+          .sort((a, b) => (a.g.ora_inizio ?? a.s.ora_inizio).localeCompare(b.g.ora_inizio ?? b.s.ora_inizio)))
       }).catch(() => {})
     caricaListeGiochi().then(({ campi }) => setCampi(campi)).catch(() => {})
   }, [profilo, oggi])
@@ -191,7 +191,7 @@ export default function Oggi() {
           <ul className="lista">
             {mieiGiochi.map(({ g, s: sl }) => (
               <li key={g.id}>
-                <span className="sotto"><Dices size={14} aria-hidden style={{ verticalAlign: '-2px' }} /> Gioco da spiegare · {ora(sl.ora_inizio)}–{ora(sl.ora_fine)}</span>
+                <span className="sotto"><Dices size={14} aria-hidden style={{ verticalAlign: '-2px' }} /> Gioco da spiegare · {ora(g.ora_inizio ?? sl.ora_inizio)}–{ora(g.ora_fine ?? sl.ora_fine)}</span>
                 <strong style={{ display: 'block' }}>{g.nome}</strong>
                 {g.campo_id && <span className="sotto" style={{ display: 'block' }}>{campi.find((c) => c.id === g.campo_id)?.nome}</span>}
               </li>

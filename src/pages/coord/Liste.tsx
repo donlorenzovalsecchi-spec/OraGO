@@ -8,16 +8,19 @@ import { Caricamento, Messaggio } from '../../components/Comuni'
 interface Voce { id: number; nome: string; ordine: number; attivo?: boolean; attiva?: boolean }
 
 /** Gestione di una lista semplice: aggiungi, rinomina, ordina, disattiva */
-function ListaModificabile({ tabella, titolo, campoAttivo, onCambio }: { tabella: 'servizi' | 'fasce_orarie' | 'categorie_segnalazione' | 'campi'; titolo: string; campoAttivo: 'attivo' | 'attiva'; onCambio?: () => void }) {
+function ListaModificabile({ tabella, titolo, campoAttivo, onCambio, sede, aiuto }: { tabella: 'servizi' | 'fasce_orarie' | 'categorie_segnalazione' | 'campi'; titolo: string; campoAttivo: 'attivo' | 'attiva'; onCambio?: () => void; sede?: 'Luino' | 'Creva'; aiuto?: string }) {
   const [voci, setVoci] = useState<Voce[] | null>(null)
   const [nuova, setNuova] = useState('')
   const [errore, setErrore] = useState('')
 
   const carica = useCallback(async () => {
-    const { data, error } = await supabase.from(tabella).select('*').order('ordine')
+    let q = supabase.from(tabella).select('*')
+    // Campi da gioco: una lista per oratorio
+    if (sede) q = q.eq('sede', sede)
+    const { data, error } = await q.order('ordine')
     if (error) setErrore(messaggioErrore(error))
     setVoci((data as Voce[]) ?? [])
-  }, [tabella])
+  }, [tabella, sede])
   useEffect(() => { carica() }, [carica])
 
   async function esegui(p: PromiseLike<{ error: unknown }>) {
@@ -32,6 +35,7 @@ function ListaModificabile({ tabella, titolo, campoAttivo, onCambio }: { tabella
   return (
     <section className="scheda">
       <h2>{titolo}</h2>
+      {aiuto && <p className="sotto">{aiuto}</p>}
       <Messaggio tipo="errore">{errore}</Messaggio>
       <ul className="lista">
         {voci.map((v, i) => {
@@ -47,7 +51,7 @@ function ListaModificabile({ tabella, titolo, campoAttivo, onCambio }: { tabella
           )
         })}
       </ul>
-      <form className="fila-pulsanti" style={{ marginTop: 8 }} onSubmit={(e) => { e.preventDefault(); if (!nuova.trim()) return; esegui(supabase.from(tabella).insert({ nome: nuova.trim(), ordine: Math.max(0, ...voci.map((x) => x.ordine)) + 1 })); setNuova('') }}>
+      <form className="fila-pulsanti" style={{ marginTop: 8 }} onSubmit={(e) => { e.preventDefault(); if (!nuova.trim()) return; esegui(supabase.from(tabella).insert({ nome: nuova.trim(), ordine: Math.max(0, ...voci.map((x) => x.ordine)) + 1, ...(sede ? { sede } : {}) })); setNuova('') }}>
         <input aria-label="Nuova voce" placeholder="Nuova voce" value={nuova} onChange={(e) => setNuova(e.target.value)} style={{ flex: 1, minHeight: 44, padding: '8px 12px', borderRadius: 10, border: '1.5px solid var(--bordo)', background: 'var(--superficie)' }} />
         <button className="pulsante piccolo"><Plus size={18} aria-hidden /> Aggiungi</button>
       </form>
@@ -63,7 +67,10 @@ export default function Liste() {
       <p className="sotto">Le voci disattivate restano nei dati già inseriti ma non si possono più scegliere.</p>
       <ListaModificabile tabella="servizi" titolo="Servizi dei turni" campoAttivo="attivo" />
       <ListaModificabile tabella="fasce_orarie" titolo="Fasce orarie" campoAttivo="attiva" onCambio={ricarica} />
-      <ListaModificabile tabella="campi" titolo="Campi da gioco" campoAttivo="attivo" />
+      <ListaModificabile tabella="campi" titolo="Spazi di gioco – Oratorio di Luino" campoAttivo="attivo" sede="Luino"
+        aiuto="Li vedono le fasce di Luino quando propongono un gioco." />
+      <ListaModificabile tabella="campi" titolo="Spazi di gioco – Oratorio di Creva" campoAttivo="attivo" sede="Creva"
+        aiuto="Li vedono le fasce di Creva quando propongono un gioco." />
       <ListaModificabile tabella="categorie_segnalazione" titolo="Categorie delle segnalazioni" campoAttivo="attiva" />
       <p className="sotto">"Buone azioni" è visibile solo a volontari e coordinatori.</p>
     </>

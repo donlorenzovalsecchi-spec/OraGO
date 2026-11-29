@@ -29,10 +29,14 @@ export async function caricaGiochi(slotIds: string[]): Promise<Gioco[]> {
   return (data as Gioco[]) ?? []
 }
 
-/** Campi liberi in uno slot (escluso eventualmente il gioco che si sta modificando) */
-export async function campiLiberi(campi: Campo[], slotId: string, escludi?: string): Promise<Set<number>> {
+/** Campi liberi per una fascia in un orario dello slot: la stessa fascia può condividere un campo,
+ *  le altre fasce lo occupano solo negli orari che si sovrappongono (escluso il gioco che si sta modificando) */
+export async function campiLiberi(campi: Campo[], opz: { slotId: string; fasciaId: number; inizio?: string | null; fine?: string | null; escludi?: string }): Promise<Set<number>> {
   const occupati = await Promise.all(campi.map((c) =>
-    supabase.rpc('campo_occupato', { p_campo: c.id, p_slot: slotId, p_escludi: escludi ?? null }).then((r) => r.data === true)))
+    supabase.rpc('campo_occupato', {
+      p_campo: c.id, p_slot: opz.slotId, p_fascia: opz.fasciaId,
+      p_inizio: opz.inizio || null, p_fine: opz.fine || null, p_escludi: opz.escludi ?? null,
+    }).then((r) => r.data === true)))
   return new Set(campi.filter((_, i) => !occupati[i]).map((c) => c.id))
 }
 

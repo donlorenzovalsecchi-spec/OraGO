@@ -12,7 +12,7 @@ import SceltaDaArchivio from '../components/SceltaDaArchivio'
 import { daArchivio, type Voce } from '../lib/archivi'
 
 interface Bozza {
-  nome: string; fascia_id: number; tipo_gioco_id: number; campo_id: number | null; regole: string; vittoria: string
+  nome: string; fascia_id: number; tipo_gioco_id: number; campo_id: number | null; ora_inizio: string; ora_fine: string; regole: string; vittoria: string
   spiegatore_id: string | null; compiti: Compito[]; materiale: string
 }
 
@@ -55,11 +55,11 @@ export default function PropostaGioco() {
         const sl = s.data as SlotGioco
         setSlot(sl)
         const fascia = g?.fascia_id ?? sl.fascia_id ?? (Number(query.get('fascia')) || profilo?.fascia_id || fasce[0]?.id)
-        setBozza(g ? { ...g, materiale: g.materiale ?? '' } : {
-          nome: '', fascia_id: fascia, tipo_gioco_id: sl.tipo_gioco_id ?? tipi[0]?.id, campo_id: null, regole: '', vittoria: '',
+        setBozza(g ? { ...g, ora_inizio: (g.ora_inizio ?? sl.ora_inizio).slice(0, 5), ora_fine: (g.ora_fine ?? sl.ora_fine).slice(0, 5), materiale: g.materiale ?? '' } : {
+          nome: '', fascia_id: fascia, tipo_gioco_id: sl.tipo_gioco_id ?? tipi[0]?.id, campo_id: null,
+          ora_inizio: sl.ora_inizio.slice(0, 5), ora_fine: sl.ora_fine.slice(0, 5), regole: '', vittoria: '',
           spiegatore_id: profilo?.id ?? null, compiti: [], materiale: '',
         })
-        setLiberi(await campiLiberi(campi.filter((c) => c.attivo), sl.id, g?.id))
         // Arrivo dall'archivio giochi: compila nome, regole, vittoria e materiale
         const idArchivio = !g && query.get('archivio')
         if (idArchivio) {
@@ -81,6 +81,19 @@ export default function PropostaGioco() {
       .then(({ count }) => setNSquadre(count ?? 0))
   }, [fasciaScelta])
 
+  // Campi dell'oratorio della fascia scelta e quali sono liberi nell'orario scelto
+  const sedeFascia = fasce.find((f) => f.id === fasciaScelta)?.sede
+  const campiSede = campi.filter((c) => c.sede === sedeFascia)
+  const oraDa = bozza?.ora_inizio
+  const oraA = bozza?.ora_fine
+  useEffect(() => {
+    if (!slot || !fasciaScelta || !oraDa || !oraA || oraA <= oraDa) return
+    let attuale = true
+    campiLiberi(campi.filter((c) => c.sede === sedeFascia), { slotId: slot.id, fasciaId: fasciaScelta, inizio: oraDa, fine: oraA, escludi: gioco?.id })
+      .then((l) => attuale && setLiberi(l)).catch(() => {})
+    return () => { attuale = false }
+  }, [slot, fasciaScelta, oraDa, oraA, campi, sedeFascia, gioco])
+
   if (errore && !bozza) return <Messaggio tipo="errore">{errore}</Messaggio>
   if (!bozza || !slot) return <Caricamento />
 
@@ -91,10 +104,14 @@ export default function PropostaGioco() {
   async function salva(e: FormEvent) {
     e.preventDefault()
     if (!bozza || !slot) return
+    if (bozza.ora_fine <= bozza.ora_inizio) { setErrore('L\'orario di fine deve essere dopo quello di inizio.'); return }
     setInvio(true)
     setErrore('')
+    // Orario uguale a tutto lo slot: si salva vuoto, così segue eventuali modifiche dello slot
+    const tuttoSlot = bozza.ora_inizio === slot.ora_inizio.slice(0, 5) && bozza.ora_fine === slot.ora_fine.slice(0, 5)
     const dati = {
       nome: bozza.nome.trim(), fascia_id: bozza.fascia_id, tipo_gioco_id: bozza.tipo_gioco_id, campo_id: bozza.campo_id,
+      ora_inizio: tuttoSlot ? null : bozza.ora_inizio, ora_fine: tuttoSlot ? null : bozza.ora_fine,
       regole: bozza.regole.trim(), vittoria: bozza.vittoria.trim(), spiegatore_id: bozza.spiegatore_id,
       compiti: bozza.compiti.filter((c) => c.compito.trim()).map((c) => ({ ...c, compito: c.compito.trim(), quanti: Math.max(1, c.quanti) })),
       materiale: bozza.materiale.trim() || null,
@@ -126,19 +143,26 @@ export default function PropostaGioco() {
         <div className="campo"><label htmlFor="pg-nome">Nome del gioco *</label>
           <input id="pg-nome" required minLength={2} maxLength={120} value={bozza.nome} onChange={(e) => set('nome', e.target.value)} /></div>
         <div className="campo"><label htmlFor="pg-fascia">Fascia d'età *</label>
-          <select id="pg-fascia" value={bozza.fascia_id} disabled={!!slot.fascia_id} onChange={(e) => setBozza({ ...bozza, fascia_id: Number(e.target.value), spiegatore_id: null })}>
+          <select id="pg-fascia" value={bozza.fascia_id} disabled={!!slot.fascia_id} onChange={(e) => setBozza({ ...bozza, fascia_id: Number(e.target.value), spiegatore_id: null, campo_id: null })}>
             {fasce.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
           </select></div>
         <div className="campo"><label htmlFor="pg-tipo">Tipo di gioco *</label>
           <select id="pg-tipo" value={bozza.tipo_gioco_id} onChange={(e) => set('tipo_gioco_id', Number(e.target.value))}>
             {tipi.map((t) => <option key={t.id} value={t.id}>{t.nome} ({t.punti.join(', ')} punti)</option>)}
           </select></div>
-        <div className="campo"><label htmlFor="pg-campo">Campo di gioco</label>
+        <div className="riga" style={{ gap: 12 }}>
+          <div className="campo" style={{ flex: 1 }}><label htmlFor="pg-da">Dalle</label>
+            <input id="pg-da" type="time" required min={slot.ora_inizio.slice(0, 5)} max={slot.ora_fine.slice(0, 5)} value={bozza.ora_inizio} onChange={(e) => set('ora_inizio', e.target.value)} /></div>
+          <div className="campo" style={{ flex: 1 }}><label htmlFor="pg-a">Alle</label>
+            <input id="pg-a" type="time" required min={slot.ora_inizio.slice(0, 5)} max={slot.ora_fine.slice(0, 5)} value={bozza.ora_fine} onChange={(e) => set('ora_fine', e.target.value)} /></div>
+        </div>
+        <div className="campo"><label htmlFor="pg-campo">Campo di gioco{sedeFascia ? ` (oratorio di ${sedeFascia})` : ''}</label>
           <select id="pg-campo" value={bozza.campo_id ?? ''} onChange={(e) => set('campo_id', e.target.value ? Number(e.target.value) : null)}>
             <option value="">Da decidere</option>
-            {campi.map((c) => <option key={c.id} value={c.id} disabled={!liberi.has(c.id)}>{c.nome}{liberi.has(c.id) ? '' : ' (occupato)'}</option>)}
+            {campiSede.map((c) => <option key={c.id} value={c.id} disabled={!liberi.has(c.id) && c.id !== bozza.campo_id}>{c.nome}{liberi.has(c.id) ? '' : ' (occupato da un\'altra fascia)'}</option>)}
           </select>
-          {campi.length === 0 && <span className="sotto">Il coordinatore non ha ancora inserito i campi.</span>}</div>
+          <span className="sotto">Puoi usare anche solo una parte dello spazio: un campo occupato da un'altra fascia si libera quando finisce il suo gioco.</span>
+          {campiSede.length === 0 && <span className="sotto">Il coordinatore non ha ancora inserito i campi di {sedeFascia ?? 'questo oratorio'}.</span>}</div>
         <div className="campo"><label htmlFor="pg-regole">Regole *</label>
           <textarea id="pg-regole" required minLength={5} rows={5} value={bozza.regole} onChange={(e) => set('regole', e.target.value)} /></div>
         <div className="campo"><label htmlFor="pg-vittoria">Criteri di vittoria *</label>
