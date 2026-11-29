@@ -1,16 +1,20 @@
 import GaraACarte from '../../components/GaraACarte'
-import { PAROLE_VIETATE, mescola } from '../../lib/carte'
+import { PAROLE_VIETATE, mescola, type CartaVietata } from '../../lib/carte'
+import { useAggiunte } from '../../lib/aggiunte'
+import AggiunteGioco from '../../components/AggiunteGioco'
 
 /** Parole vietate: far indovinare una parola senza dire le cinque parole vietate */
 export default function ParoleVietate() {
+  const aggiunte = useAggiunte('vietate')
+  const mazzo: CartaVietata[] = [...PAROLE_VIETATE, ...aggiunte.lista.map((a) => ({ parola: a.testo, vietate: a.vietate ?? [] }))]
   return (
     <>
       <h1>Parole vietate</h1>
       <GaraACarte
         chiave="vietate"
-        idMazzo="tutte"
+        idMazzo={`tutte·${aggiunte.lista.length}`}
         conVietata
-        mazzo={() => mescola(PAROLE_VIETATE)}
+        mazzo={() => mescola(mazzo)}
         nome={(c) => c.parola}
         carta={(c) => (
           <>
@@ -22,6 +26,7 @@ export default function ParoleVietate() {
           </>
         )}
         impostazioni={(
+          <>
           <section className="scheda">
             <h2>Come si gioca</h2>
             <ol style={{ paddingLeft: 20, margin: 0 }}>
@@ -30,8 +35,11 @@ export default function ParoleVietate() {
               <li>Un avversario sta dietro di lui e controlla: se sente una parola vietata, si tocca «Detta vietata» (−1).</li>
               <li>Indovinata +1, «Passo» 0. Allo scadere tocca all'altra squadra, con un altro che spiega.</li>
             </ol>
-            <p className="sotto" style={{ marginBottom: 0 }}>{PAROLE_VIETATE.length} carte, mescolate a ogni partita.</p>
-          </section>
+            <p className="sotto" style={{ marginBottom: 0 }}>{mazzo.length} carte, mescolate a ogni partita.</p>
+            </section>
+            <AggiunteGioco titolo="Carte aggiunte da voi" {...aggiunte} etichetta="Parola da far indovinare" esempio="Es. ghiacciolo" vietate
+              mostra={(a) => `${a.testo}: ${(a.vietate ?? []).join(', ')}`} />
+          </>
         )}
       />
     </>

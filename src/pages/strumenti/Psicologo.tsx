@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Brain, Eye, EyeOff, Minus, PartyPopper, Plus, RotateCcw, Shuffle, Trash2 } from 'lucide-react'
-import { CRITERI, LIVELLI, pescaIndice, type Criterio, type Livello } from '../../lib/psicologo'
+import { Brain, Eye, EyeOff, Minus, PartyPopper, Plus, RotateCcw, Shuffle } from 'lucide-react'
+import { CRITERI, LIVELLI, TIPI, pescaIndice, type Criterio, type Livello, type TipoCriterio } from '../../lib/psicologo'
+import { useAggiunte } from '../../lib/aggiunte'
+import AggiunteGioco from '../../components/AggiunteGioco'
 import { formatoTempo, leggi, scrivi } from '../../lib/strumenti'
 
 type Fase = 'prepara' | 'mostra' | 'gioco' | 'fine'
@@ -9,18 +11,26 @@ interface Partita { criterio: Criterio; inizio: number; fine: number | null; dom
 /** Gioco dello psicologo: il gruppo sceglie in segreto un criterio per rispondere, lo psicologo lo deve scoprire */
 export default function Psicologo() {
   const [livelli, setLivelli] = useState<Livello[]>(() => leggi('psicologo.livelli', [1, 2] as Livello[]))
-  const [miei, setMiei] = useState<string[]>(() => leggi('psicologo.miei', [] as string[]))
+  const aggiunte = useAggiunte('psicologo')
   const [usati, setUsati] = useState<string[]>(() => leggi('psicologo.usati', [] as string[]))
   const [fase, setFase] = useState<Fase>(() => leggi('psicologo.fase', 'prepara' as Fase))
   const [partita, setPartita] = useState<Partita | null>(() => leggi('psicologo.partita', null as Partita | null))
-  const [nuovo, setNuovo] = useState('')
   const [sbircia, setSbircia] = useState(false)
   const [adesso, setAdesso] = useState(() => Date.now())
 
   useEffect(() => {
-    scrivi('psicologo.livelli', livelli); scrivi('psicologo.miei', miei); scrivi('psicologo.usati', usati)
+    scrivi('psicologo.livelli', livelli); scrivi('psicologo.usati', usati)
     scrivi('psicologo.fase', fase); scrivi('psicologo.partita', partita)
-  }, [livelli, miei, usati, fase, partita])
+  }, [livelli, usati, fase, partita])
+
+  // I criteri scritti prima solo sul telefono passano nel database, poi si tolgono dal telefono
+  useEffect(() => {
+    const vecchi = leggi('psicologo.miei', [] as string[])
+    if (!vecchi.length) return
+    void Promise.all(vecchi.map((testo) => aggiunte.aggiungi({ testo, categoria: 'Come si risponde', livello: 2 })))
+      .then((esiti) => { if (esiti.every(Boolean) || navigator.onLine) scrivi('psicologo.miei', []) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Orologio della partita
   useEffect(() => {
@@ -31,8 +41,10 @@ export default function Psicologo() {
 
   const disponibili = useMemo(() => [
     ...CRITERI.filter((c) => livelli.includes(c.livello)),
-    ...miei.map((testo): Criterio => ({ testo, livello: 2, tipo: 'Come si risponde' })),
-  ], [livelli, miei])
+    ...aggiunte.lista
+      .map((a): Criterio => ({ testo: a.testo, livello: (a.livello ?? 2) as Livello, tipo: (TIPI.includes(a.categoria as TipoCriterio) ? a.categoria : 'Come si risponde') as TipoCriterio }))
+      .filter((c) => livelli.includes(c.livello)),
+  ], [livelli, aggiunte.lista])
   const nonUsati = disponibili.filter((c) => !usati.includes(c.testo))
 
   function pesca() {
@@ -86,23 +98,8 @@ export default function Psicologo() {
 
           <button className="pulsante pieno lancia" onClick={pesca} disabled={!disponibili.length}><Shuffle size={24} aria-hidden /> Pesca un criterio segreto</button>
 
-          <details className="scheda">
-            <summary><strong>I miei criteri</strong> <span className="sotto">({miei.length})</span></summary>
-            <p className="sotto">Aggiungi criteri vostri: restano su questo telefono e vengono pescati insieme agli altri.</p>
-            {miei.length > 0 && (
-              <ul className="lista">
-                {miei.map((m) => (
-                  <li key={m} className="riga"><span className="cresce">{m}</span>
-                    <button className="icona-btn" aria-label={`Togli: ${m}`} onClick={() => setMiei(miei.filter((x) => x !== m))}><Trash2 size={18} /></button></li>
-                ))}
-              </ul>
-            )}
-            <form className="fila-pulsanti" style={{ marginTop: 8 }} onSubmit={(e) => { e.preventDefault(); const t = nuovo.trim(); if (t && !miei.includes(t)) setMiei([...miei, t]); setNuovo('') }}>
-              <input aria-label="Nuovo criterio" placeholder="Es. si risponde come il proprio animatore" value={nuovo} onChange={(e) => setNuovo(e.target.value)} maxLength={200}
-                style={{ flex: 1, minWidth: 0, minHeight: 44, padding: '8px 12px', borderRadius: 10, border: '1.5px solid var(--bordo)', background: 'var(--superficie)' }} />
-              <button className="pulsante piccolo" disabled={!nuovo.trim()}><Plus size={18} aria-hidden /> Aggiungi</button>
-            </form>
-          </details>
+          <AggiunteGioco titolo="Criteri aggiunti da voi" {...aggiunte} etichetta="Nuovo criterio" esempio="Es. si risponde come il proprio animatore"
+            categorie={TIPI} etichettaCategoria="Tipo" livelli={LIVELLI} />
         </>
       )}
 

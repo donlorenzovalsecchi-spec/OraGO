@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Minus, Music, Play, Plus, Square } from 'lucide-react'
 import { GESTI_ORCHESTRA, aCaso } from '../../lib/carte'
+import { useAggiunte } from '../../lib/aggiunte'
+import AggiunteGioco from '../../components/AggiunteGioco'
 import { formatoTempo, leggi, preparaAudio, scrivi, suonaAllarme, useSchermoAcceso, useTic } from '../../lib/strumenti'
 
 const DURATE = [60, 120, 180, 300]
@@ -11,6 +13,8 @@ export default function CapoOrchestra() {
   const [durata, setDurata] = useState<number>(() => leggi('orchestra.durata', 180))
   const [ogni, setOgni] = useState<number>(() => leggi('orchestra.ogni', 15))
   const [tentativi, setTentativi] = useState(3)
+  const aggiunte = useAggiunte('orchestra')
+  const gesti = [...GESTI_ORCHESTRA, ...aggiunte.lista.map((a) => a.testo)]
   const [fine, setFine] = useState<number | null>(null)
   const [gesto, setGesto] = useState(() => aCaso(GESTI_ORCHESTRA))
   const [cambi, setCambi] = useState(0)
@@ -23,8 +27,8 @@ export default function CapoOrchestra() {
   useEffect(() => { if (fine && resto <= 0 && suonato.current !== fine) { suonato.current = fine; suonaAllarme(); setFine(null) } }, [fine, resto])
 
   function prossimo() {
-    let g = aCaso(GESTI_ORCHESTRA)
-    while (g === gesto) g = aCaso(GESTI_ORCHESTRA)
+    let g = aCaso(gesti)
+    while (g === gesto) g = aCaso(gesti)
     setGesto(g); setCambi((c) => c + 1); navigator.vibrate?.(40)
   }
   // Suggerimento automatico di cambio gesto (vibra) ogni tot secondi
@@ -58,7 +62,7 @@ export default function CapoOrchestra() {
         <p className="sotto" style={{ marginTop: 0 }}>Gesto per il capo{cambi > 0 ? ` · cambio ${cambi}` : ''}</p>
         <p className="carta-parola">{gesto}</p>
         <button className="pulsante leggero" onClick={prossimo}><Music size={18} aria-hidden /> Prossimo gesto</button>
-        <p className="sotto" style={{ marginBottom: 0 }}>{GESTI_ORCHESTRA.length} gesti. Il telefono lo tiene un animatore vicino al capo e gli suggerisce sottovoce.</p>
+        <p className="sotto" style={{ marginBottom: 0 }}>{gesti.length} gesti. Il telefono lo tiene un animatore vicino al capo e gli suggerisce sottovoce.</p>
       </section>
 
       <section className="scheda">
@@ -90,6 +94,8 @@ export default function CapoOrchestra() {
       {fine
         ? <button className="pulsante leggero pieno lancia" onClick={() => setFine(null)}><Square size={20} aria-hidden /> Ferma</button>
         : <button className="pulsante pieno lancia" onClick={avvia}><Play size={22} aria-hidden /> Via! (l'investigatore rientra)</button>}
+
+      <AggiunteGioco titolo="Gesti aggiunti da voi" {...aggiunte} etichetta="Nuovo gesto" esempio="Es. fare il bans del cocomero" />
     </>
   )
 }
