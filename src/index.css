@@ -389,7 +389,7 @@ fieldset .schede-giorni { flex-wrap: wrap; }
 .criterio-testo.coperto { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--testo-2); }
 .numero-grande { font-size: 1.6rem; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }
 
-/* Giochi di gruppo: carte grandi, parole vietate, contatore delle venti domande */
+/* Giochi rapidi: carte grandi, parole vietate, contatore delle venti domande */
 .carta-parola { font-size: 1.9rem; font-weight: 800; line-height: 1.2; margin: 4px 0 12px; overflow-wrap: anywhere; }
 .carta-fronte { min-height: 42vh; display: flex; flex-direction: column; justify-content: center; }
 .carta-fronte .carta-parola { font-size: 2.8rem; }
@@ -401,3 +401,17 @@ fieldset .schede-giorni { flex-wrap: wrap; }
 .barra-domande span.no { background: var(--urgente); }
 .barra-domande span.forse { background: var(--sole); }
 .schede-giorni.a-capo { flex-wrap: wrap; overflow: visible; }
+.rebus-emoji { font-size: 2.6rem; line-height: 1.3; margin: 8px 0 16px; letter-spacing: 4px; overflow-wrap: anywhere; }
+.esito-vf { display: inline-flex; align-items: center; gap: 6px; font-size: 2rem; font-weight: 800; padding: 6px 18px; border-radius: 12px; margin: 4px 0 12px; color: #fff; }
+.esito-vf.vero { background: var(--ok, #15803d); }
+.esito-vf.falso { background: var(--urgente); }
+.esito-vf.piccolo { font-size: 1rem; padding: 6px 12px; margin: 0; }
+.lettera-grande { font-size: 6rem; font-weight: 800; line-height: 1; margin: 8px 0; color: var(--accento-testo); }
+.opzioni-suono { list-style: none; padding: 0; margin: 0 auto 8px; display: grid; gap: 6px; max-width: 320px; text-align: left; }
+.opzioni-suono li { padding: 8px 12px; border: 1.5px solid var(--bordo); border-radius: 10px; background: var(--superficie); }
+.opzioni-suono strong { color: var(--accento-testo); margin-right: 6px; }
+.barra-tempo { height: 12px; border-radius: 6px; background: var(--bordo); overflow: hidden; margin: 0 auto 12px; max-width: 320px; }
+.barra-tempo span { display: block; height: 100%; background: var(--accento); transition: width 0.1s linear; }
+.carta-storia { padding: 8px 0; border-bottom: 1px solid var(--bordo); }
+.carta-storia-testo { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 2px 0 0; font: inherit; font-size: 1.1rem; font-weight: 700; color: var(--inchiostro); cursor: pointer; }
+.imprevisto { display: flex; gap: 8px; align-items: flex-start; background: var(--urgente-tenue); color: var(--urgente-testo); padding: 8px 12px; border-radius: 10px; margin: 8px 0 0; font-weight: 600; }
