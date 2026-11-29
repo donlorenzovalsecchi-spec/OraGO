@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Download, FileUp, Plus, X } from 'lucide-react'
+import { Download, FileUp, Plus, Shuffle, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSessione } from '../../context/Sessione'
 import { supabase } from '../../lib/supabase'
@@ -28,6 +28,8 @@ export default function GestioneTurni() {
   const [anteprima, setAnteprima] = useState<RigaTurno[] | null>(null)
   const [errore, setErrore] = useState('')
   const [esito, setEsito] = useState('')
+  const [assegna, setAssegna] = useState<{ settimana: number; invio: boolean } | null>(null)
+  const [storico, setStorico] = useState<Pick<Turno, 'profilo_id' | 'servizio_id'>[] | null>(null)
 
   useEffect(() => {
     caricaServizi(true).then(setServizi).catch((e) => setErrore(messaggioErrore(e)))
@@ -53,6 +55,43 @@ export default function GestioneTurni() {
     if (error) return setErrore(messaggioErrore(error))
     setNuovo(null)
     carica()
+  }
+
+  const settimanaDel = (g: string) => settimane.find((s) => g >= s.inizio && g <= s.fine)?.numero ?? settimane[0]?.numero ?? 1
+
+  // Assegnazione casuale ed equa (funzione nel database): riempie solo i posti liberi della settimana
+  async function assegnaCaso() {
+    if (!assegna) return
+    const s = settimane.find((x) => x.numero === assegna.settimana)
+    if (!s) return
+    setAssegna({ ...assegna, invio: true })
+    setErrore('')
+    const { data, error } = await supabase.rpc('assegna_turni_casuali', { p_dal: s.inizio, p_al: s.fine })
+    setAssegna(null)
+    if (error) return setErrore(messaggioErrore(error))
+    const r = (data as { assegnati: number; scoperti: number }[])?.[0]
+    setEsito(`Settimana ${s.numero}: assegnati ${r?.assegnati ?? 0} turni.` + (r?.scoperti ? ` ${r.scoperti} posti sono rimasti vuoti: non c'erano animatori presenti e liberi.` : ''))
+    carica()
+    setStorico(null)
+  }
+
+  async function togliCasuali() {
+    if (!assegna) return
+    const s = settimane.find((x) => x.numero === assegna.settimana)
+    if (!s) return
+    setErrore('')
+    const { error, count } = await supabase.from('turni').delete({ count: 'exact' }).eq('automatico', true).gte('giorno', s.inizio).lte('giorno', s.fine)
+    setAssegna(null)
+    if (error) return setErrore(messaggioErrore(error))
+    setEsito(`Settimana ${s.numero}: tolti ${count ?? 0} turni assegnati a caso.`)
+    carica()
+    setStorico(null)
+  }
+
+  async function caricaStorico() {
+    const { data, error } = await supabase.from('turni').select('profilo_id, servizio_id')
+    if (error) return setErrore(messaggioErrore(error))
+    setStorico((data as Pick<Turno, 'profilo_id' | 'servizio_id'>[]) ?? [])
   }
 
   async function togli(t: Turno) {
@@ -133,6 +172,9 @@ export default function GestioneTurni() {
           <FileUp size={18} aria-hidden /> Importa
           <input type="file" accept=".csv,.xlsx,text/csv" hidden onChange={(e) => { scegliFile(e.target.files?.[0]); e.target.value = '' }} />
         </label>
+        <button className="pulsante secondario piccolo" disabled={!settimane.length} onClick={() => { setErrore(''); setEsito(''); setAssegna({ settimana: settimanaDel(giorno), invio: false }) }}>
+          <Shuffle size={18} aria-hidden /> Assegna a caso
+        </button>
         <button className="pulsante secondario piccolo" onClick={esportaTutti}><Download size={18} aria-hidden /> Esporta tutti</button>
       </div>
       <Messaggio tipo="errore">{!nuovo && errore}</Messaggio>
@@ -167,7 +209,8 @@ export default function GestioneTurni() {
                       <strong>{sv.nome}</strong>
                       <div className="fila-pulsanti" style={{ marginTop: 6 }}>
                         {delFo.filter((t) => t.servizio_id === sv.id).map((t) => (
-                          <span key={t.id} className="badge neutro" style={{ paddingRight: 2 }}>
+                          <span key={t.id} className="badge neutro" style={{ paddingRight: 2 }} title={t.automatico ? 'Assegnato a caso' : undefined}>
+                            {t.automatico && <Shuffle size={12} aria-label="Assegnato a caso" style={{ marginRight: 4 }} />}
                             {nome(t.profilo_id)}
                             <button onClick={() => togli(t)} aria-label={`Togli ${nome(t.profilo_id)}`} style={{ background: 'none', border: 0, cursor: 'pointer', color: 'inherit', display: 'inline-flex', padding: 4 }}><X size={14} /></button>
                           </span>
@@ -182,6 +225,29 @@ export default function GestioneTurni() {
         </section>
       ))}
 
+      <details className="scheda" onToggle={(e) => (e.target as HTMLDetailsElement).open && !storico && caricaStorico()}>
+        <summary><strong>Quanti turni ha fatto ciascuno</strong></summary>
+        <p className="sotto">Tutti i turni dell'estate, assegnati a mano o a caso. «Assegna a caso» sceglie prima chi ha fatto meno volte quel servizio, poi chi ha fatto meno turni in tutto.</p>
+        {!storico ? <Caricamento /> : (
+          <div className="tabella-wrap">
+            <table className="tabella">
+              <thead><tr><th>Animatore</th><th>Totale</th>{serviziAttivi.map((sv) => <th key={sv.id}>{sv.nome}</th>)}</tr></thead>
+              <tbody>
+                {persone.filter((p) => p.attivo && p.tipo === 'animatore')
+                  .map((p) => ({ p, miei: storico.filter((t) => t.profilo_id === p.id) }))
+                  .sort((a, b) => a.miei.length - b.miei.length || a.p.cognome.localeCompare(b.p.cognome))
+                  .map(({ p, miei }) => (
+                    <tr key={p.id}>
+                      <td>{p.cognome} {p.nome}</td><td><strong>{miei.length}</strong></td>
+                      {serviziAttivi.map((sv) => <td key={sv.id}>{miei.filter((t) => t.servizio_id === sv.id).length || ''}</td>)}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </details>
+
       <div className="scheda">
         <p className="sotto" style={{ margin: 0 }}>
           Import da Excel o CSV con le colonne <code>{COLONNE_TURNI.join(', ')}</code> (una riga per persona).{' '}
@@ -189,6 +255,27 @@ export default function GestioneTurni() {
           {' '}Servizi e fasce orarie si gestiscono in <Link to="/coord/liste">Liste</Link>.
         </p>
       </div>
+
+      {assegna && (
+        <Dialogo titolo="Assegna i turni a caso" onChiudi={() => !assegna.invio && setAssegna(null)}>
+          <div className="campo">
+            <label htmlFor="as-sett">Settimana</label>
+            <select id="as-sett" value={assegna.settimana} onChange={(e) => setAssegna({ ...assegna, settimana: Number(e.target.value) })}>
+              {settimane.map((s) => <option key={s.numero} value={s.numero}>Settimana {s.numero} · {dataIt(s.inizio).slice(0, 5)}–{dataIt(s.fine).slice(0, 5)}</option>)}
+            </select>
+          </div>
+          <ul className="sotto" style={{ paddingLeft: 18 }}>
+            <li>Riempie solo i posti ancora liberi: i turni già inseriti restano.</li>
+            <li>Sceglie animatori presenti in quel giorno e fascia oraria, del proprio oratorio, non già in un altro turno, gioco da spiegare o laboratorio.</li>
+            <li>Fa girare tutti: prima chi ha fatto meno volte quel servizio, poi chi ha fatto meno turni, a parità a caso.</li>
+            <li>Quanti posti, in quali oratori e fasce orarie si decide in <Link to="/coord/liste">Liste › Servizi</Link>.</li>
+          </ul>
+          <div className="fila-pulsanti">
+            <button className="pulsante" disabled={assegna.invio} onClick={assegnaCaso}><Shuffle size={18} aria-hidden /> {assegna.invio ? 'Assegnazione…' : 'Assegna'}</button>
+            <button className="pulsante leggero" disabled={assegna.invio} onClick={togliCasuali}>Togli quelli assegnati a caso</button>
+          </div>
+        </Dialogo>
+      )}
 
       {nuovo && (
         <Dialogo titolo={`Nuovo turno · ${giornoBreve(giorno)}`} onChiudi={() => setNuovo(null)}>
