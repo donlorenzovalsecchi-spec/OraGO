@@ -3,6 +3,8 @@ import { Check, HelpCircle, PartyPopper, RotateCcw, Shuffle, Undo2, X } from 'lu
 import { Chips, Sbircia } from '../../components/Animazione'
 import { CATEGORIE_VENTI, aCaso } from '../../lib/carte'
 import { leggi, scrivi } from '../../lib/strumenti'
+import { useAggiunte } from '../../lib/aggiunte'
+import AggiunteGioco from '../../components/AggiunteGioco'
 
 type Risposta = 'si' | 'no' | 'forse'
 type Fase = 'prepara' | 'gioco' | 'fine'
@@ -25,11 +27,13 @@ export default function VentiDomande() {
   const [partita, setPartita] = useState<Partita | null>(() => leggi('venti.partita', null as Partita | null))
   useEffect(() => { scrivi('venti.categorie', scelte); scrivi('venti.fase', fase); scrivi('venti.partita', partita) }, [scelte, fase, partita])
 
+  const aggiunte = useAggiunte('venti')
+  const coseDi = (c: string) => [...(CATEGORIE_VENTI[c] ?? []), ...aggiunte.lista.filter((a) => a.categoria === c).map((a) => a.testo)]
   const attive = scelte.length ? scelte : CATEGORIE
   function inizia(pesca: boolean) {
     if (pesca) {
       const categoria = aCaso(attive)
-      setPartita({ cosa: aCaso(CATEGORIE_VENTI[categoria]), categoria, risposte: [], indovinato: false })
+      setPartita({ cosa: aCaso(coseDi(categoria)), categoria, risposte: [], indovinato: false })
     } else setPartita({ cosa: null, categoria: null, risposte: [], indovinato: false })
     setFase('gioco')
   }
@@ -99,11 +103,13 @@ export default function VentiDomande() {
       <section className="scheda">
         <h2>Categorie da pescare</h2>
         <Chips opzioni={CATEGORIE} scelte={scelte} onCambia={setScelte} />
-        <p className="sotto" style={{ marginBottom: 0 }}>{attive.reduce((n, c) => n + CATEGORIE_VENTI[c].length, 0)} cose da indovinare.</p>
+        <p className="sotto" style={{ marginBottom: 0 }}>{attive.reduce((n, c) => n + coseDi(c).length, 0)} cose da indovinare.</p>
       </section>
       <button className="pulsante pieno lancia" onClick={() => inizia(true)}><Shuffle size={22} aria-hidden /> Pesca una cosa segreta</button>
       <button className="pulsante leggero pieno" onClick={() => inizia(false)}>La pensiamo noi: solo il contatore</button>
-      <details className="scheda" style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 16 }} />
+      <AggiunteGioco titolo="Cose aggiunte da voi" {...aggiunte} etichetta="Cosa da indovinare" esempio="Es. la campana dell'oratorio" categorie={CATEGORIE} />
+      <details className="scheda">
         <summary><strong>Domande che aiutano</strong></summary>
         <p className="sotto">Per i più piccoli che non sanno da dove partire:</p>
         <ul style={{ paddingLeft: 20, marginBottom: 0 }}>{DOMANDE_UTILI.map((d) => <li key={d}>{d}</li>)}</ul>

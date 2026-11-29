@@ -3,6 +3,8 @@ import { Play, RotateCcw, Settings, UserSearch } from 'lucide-react'
 import { Contatore, NomiGiocatori, PassaTelefono, Sbircia, elencoNomi } from '../../components/Animazione'
 import { COPPIE_INFILTRATO, aCaso, mescola } from '../../lib/carte'
 import { leggi, scrivi } from '../../lib/strumenti'
+import { useAggiunte } from '../../lib/aggiunte'
+import AggiunteGioco from '../../components/AggiunteGioco'
 
 type Modo = 'simile' | 'nessuna'
 type Fase = 'prepara' | 'parole' | 'gioco'
@@ -22,11 +24,13 @@ export default function Infiltrato() {
     scrivi('infiltrato.usate', usate); scrivi('infiltrato.fase', fase); scrivi('infiltrato.partita', partita)
   }, [n, nomi, quanti, modo, usate, fase, partita])
 
+  const aggiunte = useAggiunte('infiltrato')
+  const coppie: [string, string][] = [...COPPIE_INFILTRATO, ...aggiunte.lista.map((a): [string, string] => [a.testo, a.simile ?? ''])]
   const maxInfiltrati = Math.max(1, Math.floor((n - 1) / 3))
 
   function nuova() {
-    const libere = COPPIE_INFILTRATO.filter(([a]) => !usate.includes(a))
-    const elenco = libere.length ? libere : COPPIE_INFILTRATO
+    const libere = coppie.filter(([a]) => !usate.includes(a))
+    const elenco = libere.length ? libere : coppie
     // A caso si scambiano le due parole, così il mazzo vale il doppio
     const coppia = aCaso(elenco)
     const [x, y] = mescola(coppia)
@@ -120,9 +124,11 @@ export default function Infiltrato() {
           <button type="button" aria-pressed={modo === 'nessuna'} onClick={() => setModo('nessuna')}>Nessuna parola</button>
         </div>
         <p className="sotto" style={{ marginBottom: 0 }}>
-          {modo === 'simile' ? 'Più difficile per tutti: nemmeno l\'infiltrato sa di esserlo.' : 'Più facile per i piccoli: l\'infiltrato sa di esserlo e deve bluffare.'} {COPPIE_INFILTRATO.length * 2} parole possibili.
+          {modo === 'simile' ? 'Più difficile per tutti: nemmeno l\'infiltrato sa di esserlo.' : 'Più facile per i piccoli: l\'infiltrato sa di esserlo e deve bluffare.'} {coppie.length * 2} parole possibili.
         </p>
       </section>
+      <AggiunteGioco titolo="Coppie aggiunte da voi" {...aggiunte} etichetta="Parola del gruppo" esempio="Es. mare" simile
+        mostra={(a) => `${a.testo} / ${a.simile}`} />
       <button className="pulsante pieno lancia" onClick={nuova}><Play size={22} aria-hidden /> Distribuisci le parole</button>
       {partita && <button className="pulsante leggero pieno" onClick={() => setFase('gioco')}><UserSearch size={18} aria-hidden /> Torna alla partita in corso</button>}
     </>

@@ -3,6 +3,8 @@ import GaraACarte from '../../components/GaraACarte'
 import { Chips } from '../../components/Animazione'
 import { CATEGORIE_MIMO, mescola } from '../../lib/carte'
 import { leggi, scrivi } from '../../lib/strumenti'
+import { useAggiunte } from '../../lib/aggiunte'
+import AggiunteGioco from '../../components/AggiunteGioco'
 
 type Modo = 'mimo' | 'fronte' | 'disegno' | 'parla'
 const MODI: Record<Modo, { nome: string; regola: string }> = {
@@ -19,16 +21,18 @@ export default function Mimo() {
   const [modo, setModo] = useState<Modo>(() => leggi('mimo.modo', 'mimo' as Modo))
   useEffect(() => { scrivi('mimo.categorie', scelte); scrivi('mimo.modo', modo) }, [scelte, modo])
 
+  const aggiunte = useAggiunte('mimo')
+  const carteDi = (c: string) => [...(CATEGORIE_MIMO[c] ?? []), ...aggiunte.lista.filter((a) => a.categoria === c).map((a) => a.testo)]
   const attive = scelte.length ? scelte : CATEGORIE
-  const totale = attive.reduce((n, c) => n + (CATEGORIE_MIMO[c]?.length ?? 0), 0)
-  const mazzo = () => mescola(attive.flatMap((c) => (CATEGORIE_MIMO[c] ?? []).map((parola) => ({ parola, categoria: c }))))
+  const totale = attive.reduce((n, c) => n + carteDi(c).length, 0)
+  const mazzo = () => mescola(attive.flatMap((c) => carteDi(c).map((parola) => ({ parola, categoria: c }))))
 
   return (
     <>
       <h1>Mimo e telefono in fronte</h1>
       <GaraACarte
         chiave={`mimo`}
-        idMazzo={attive.join('|')}
+        idMazzo={`${attive.join('|')}·${aggiunte.lista.length}`}
         mazzo={mazzo}
         grande={modo === 'fronte'}
         nome={(c) => c.parola}
@@ -53,6 +57,7 @@ export default function Mimo() {
               <Chips opzioni={CATEGORIE} scelte={scelte} onCambia={setScelte} />
               <p className="sotto" style={{ marginBottom: 0 }}>{totale} carte nel mazzo.</p>
             </section>
+            <AggiunteGioco titolo="Carte aggiunte da voi" {...aggiunte} etichetta="Nuova carta" esempio="Es. il bidello che pulisce la palestra" categorie={CATEGORIE} />
           </>
         )}
       />
