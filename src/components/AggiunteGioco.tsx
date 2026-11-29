@@ -9,7 +9,7 @@ const campo = { width: '100%', minWidth: 0, minHeight: 44, padding: '8px 12px', 
  * «Aggiunti da voi»: elenco e modulo per aggiungere criteri, carte, parole o gesti a un gioco.
  * Si salvano nel database e li vedono tutti; li toglie chi li ha scritti o il coordinatore.
  */
-export default function AggiunteGioco({ titolo, lista, aggiungi, togli, errore, etichetta, esempio, categorie, etichettaCategoria = 'Categoria', livelli, vietate = false, simile = false, mostra }: {
+export default function AggiunteGioco({ titolo, lista, aggiungi, togli, errore, etichetta, esempio, categorie, etichettaCategoria = 'Categoria', livelli, vietate = false, simile = false, etichettaSimile = 'Parola simile per l\'infiltrato', esempioSimile = 'Es. lago', simileFacoltativo = false, mostra }: {
   titolo: string
   lista: Aggiunta[]
   aggiungi: (n: NuovaAggiunta) => Promise<boolean>
@@ -22,6 +22,9 @@ export default function AggiunteGioco({ titolo, lista, aggiungi, togli, errore, 
   livelli?: Record<number, string>
   vietate?: boolean
   simile?: boolean
+  etichettaSimile?: string
+  esempioSimile?: string
+  simileFacoltativo?: boolean
   mostra?: (a: Aggiunta) => string
 }) {
   const { profilo, isCoordinatore } = useSessione()
@@ -33,7 +36,7 @@ export default function AggiunteGioco({ titolo, lista, aggiungi, togli, errore, 
   const [invio, setInvio] = useState(false)
 
   const pulite = parole.map((p) => p.trim()).filter(Boolean)
-  const pronto = testo.trim().length >= 2 && (!vietate || pulite.length >= 3) && (!simile || altra.trim().length > 0)
+  const pronto = testo.trim().length >= 2 && (!vietate || pulite.length >= 3) && (!simile || simileFacoltativo || altra.trim().length > 0)
 
   async function invia(e: React.FormEvent) {
     e.preventDefault()
@@ -44,7 +47,7 @@ export default function AggiunteGioco({ titolo, lista, aggiungi, togli, errore, 
       ...(categorie ? { categoria } : {}),
       ...(livelli ? { livello: livello as 1 | 2 | 3 } : {}),
       ...(vietate ? { vietate: pulite } : {}),
-      ...(simile ? { simile: altra.trim() } : {}),
+      ...(simile && altra.trim() ? { simile: altra.trim() } : {}),
     })
     setInvio(false)
     if (ok) { setTesto(''); setParole(['', '', '', '', '']); setAltra('') }
@@ -71,11 +74,11 @@ export default function AggiunteGioco({ titolo, lista, aggiungi, togli, errore, 
       )}
       <form onSubmit={invia} style={{ display: 'grid', gap: 8, marginTop: 8 }}>
         <label className="sotto">{etichetta}
-          <input value={testo} onChange={(e) => setTesto(e.target.value)} maxLength={200} placeholder={esempio} style={campo} />
+          <input value={testo} onChange={(e) => setTesto(e.target.value)} maxLength={300} placeholder={esempio} style={campo} />
         </label>
         {simile && (
-          <label className="sotto">Parola simile per l'infiltrato
-            <input value={altra} onChange={(e) => setAltra(e.target.value)} maxLength={60} placeholder="Es. lago" style={campo} />
+          <label className="sotto">{etichettaSimile}{simileFacoltativo ? ' (facoltativo)' : ''}
+            <input value={altra} onChange={(e) => setAltra(e.target.value)} maxLength={200} placeholder={esempioSimile} style={campo} />
           </label>
         )}
         {vietate && (

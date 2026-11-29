@@ -37,6 +37,15 @@ import VentiDomande from './pages/strumenti/VentiDomande'
 import CapoOrchestra from './pages/strumenti/CapoOrchestra'
 const ArchivioGiochi = lazy(() => import('./pages/ArchivioGiochi'))
 const Quiz = lazy(() => import('./pages/Quiz'))
+const Indovinelli = lazy(() => import('./pages/strumenti/Indovinelli'))
+const Disegna = lazy(() => import('./pages/strumenti/Disegna'))
+const VeroFalso = lazy(() => import('./pages/strumenti/VeroFalso'))
+const Suoni = lazy(() => import('./pages/strumenti/Suoni'))
+const NomiCose = lazy(() => import('./pages/strumenti/NomiCose'))
+const Occhiolino = lazy(() => import('./pages/strumenti/Occhiolino'))
+const Catena = lazy(() => import('./pages/strumenti/Catena'))
+const Storia = lazy(() => import('./pages/strumenti/Storia'))
+const Canzoni = lazy(() => import('./pages/strumenti/Canzoni'))
 const Tappabuchi = lazy(() => import('./pages/Tappabuchi'))
 const Coordinatore = lazy(() => import('./pages/coord/Coordinatore'))
 const Utenti = lazy(() => import('./pages/coord/Utenti'))
@@ -118,8 +127,19 @@ function Rotte() {
         <Route path="info/animazione/venti-domande" element={<VentiDomande />} />
         <Route path="info/animazione/capo-orchestra" element={<CapoOrchestra />} />
         <Route path="info/archivio-giochi" element={<Suspense fallback={<Caricamento />}><ArchivioGiochi /></Suspense>} />
-        <Route path="info/quiz" element={<Suspense fallback={<Caricamento />}><Quiz /></Suspense>} />
-        <Route path="info/tappabuchi" element={<Suspense fallback={<Caricamento />}><Tappabuchi /></Suspense>} />
+        <Route path="info/animazione/quiz" element={<Suspense fallback={<Caricamento />}><Quiz /></Suspense>} />
+        <Route path="info/animazione/tappabuchi" element={<Suspense fallback={<Caricamento />}><Tappabuchi /></Suspense>} />
+        <Route path="info/quiz" element={<Navigate to="/info/animazione/quiz" replace />} />
+        <Route path="info/tappabuchi" element={<Navigate to="/info/animazione/tappabuchi" replace />} />
+        <Route path="info/animazione/indovinelli" element={<Suspense fallback={<Caricamento />}><Indovinelli /></Suspense>} />
+        <Route path="info/animazione/disegna" element={<Suspense fallback={<Caricamento />}><Disegna /></Suspense>} />
+        <Route path="info/animazione/vero-falso" element={<Suspense fallback={<Caricamento />}><VeroFalso /></Suspense>} />
+        <Route path="info/animazione/suoni" element={<Suspense fallback={<Caricamento />}><Suoni /></Suspense>} />
+        <Route path="info/animazione/nomi-cose-citta" element={<Suspense fallback={<Caricamento />}><NomiCose /></Suspense>} />
+        <Route path="info/animazione/occhiolino" element={<Suspense fallback={<Caricamento />}><Occhiolino /></Suspense>} />
+        <Route path="info/animazione/catena" element={<Suspense fallback={<Caricamento />}><Catena /></Suspense>} />
+        <Route path="info/animazione/storia" element={<Suspense fallback={<Caricamento />}><Storia /></Suspense>} />
+        <Route path="info/animazione/canzoni" element={<Suspense fallback={<Caricamento />}><Canzoni /></Suspense>} />
         <Route path="profilo" element={<Profilo />} />
         <Route path="profilo/iscrizione" element={<Iscrizione />} />
         <Route path="come-installare" element={<ComeInstallare />} />

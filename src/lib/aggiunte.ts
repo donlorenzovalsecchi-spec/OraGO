@@ -6,6 +6,7 @@ import { leggi, scrivi } from './strumenti'
 // Una copia resta sul telefono, così i giochi funzionano anche senza rete.
 
 export type GiocoAggiunte = 'psicologo' | 'mimo' | 'vietate' | 'infiltrato' | 'venti' | 'orchestra'
+  | 'indovinelli' | 'verofalso' | 'canzoni' | 'disegno' | 'storia' | 'catena' | 'ncc' | 'imitare'
 export interface Aggiunta {
   id: string
   gioco: GiocoAggiunte
