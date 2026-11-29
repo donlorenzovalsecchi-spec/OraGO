@@ -388,3 +388,16 @@ fieldset .schede-giorni { flex-wrap: wrap; }
 .criterio-testo { font-size: 1.35rem; font-weight: 700; line-height: 1.35; margin: 8px 0 16px; }
 .criterio-testo.coperto { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--testo-2); }
 .numero-grande { font-size: 1.6rem; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }
+
+/* Strumenti di animazione: carte grandi, parole vietate, contatore delle venti domande */
+.carta-parola { font-size: 1.9rem; font-weight: 800; line-height: 1.2; margin: 4px 0 12px; overflow-wrap: anywhere; }
+.carta-fronte { min-height: 42vh; display: flex; flex-direction: column; justify-content: center; }
+.carta-fronte .carta-parola { font-size: 2.8rem; }
+.vietate { list-style: none; padding: 0; margin: 0 auto 4px; display: grid; gap: 6px; max-width: 260px; }
+.vietate li { padding: 6px 10px; border-radius: 8px; background: #fee2e2; color: #991b1b; font-weight: 600; }
+.barra-domande { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 0 auto 10px; max-width: 320px; }
+.barra-domande span { height: 14px; border-radius: 4px; background: var(--bordo); }
+.barra-domande span.si { background: var(--accento); }
+.barra-domande span.no { background: var(--urgente); }
+.barra-domande span.forse { background: var(--sole); }
+.schede-giorni.a-capo { flex-wrap: wrap; overflow: visible; }

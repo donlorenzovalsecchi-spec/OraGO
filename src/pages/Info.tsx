@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { BookOpen, BookUser, Brain, CalendarDays, ChevronRight, Dices, Hourglass, Lightbulb, ListOrdered, Palette, Shuffle, Smartphone, Timer, Trophy, Users, Zap, type LucideIcon } from 'lucide-react'
+import { BookOpen, BookUser, CalendarDays, ChevronRight, Dices, Hourglass, Lightbulb, ListOrdered, Palette, PartyPopper, Shuffle, Smartphone, Timer, Trophy, Users, Zap, type LucideIcon } from 'lucide-react'
 
 type Voce = { to: string; label: string; icona: LucideIcon }
 
@@ -19,7 +19,7 @@ const strumenti: Voce[] = [
   { to: '/info/dadi', label: 'Dadi', icona: Dices },
   { to: '/info/segnapunti', label: 'Segnapunti', icona: ListOrdered },
   { to: '/info/sorteggio', label: 'Sorteggio squadre', icona: Shuffle },
-  { to: '/info/psicologo', label: 'Gioco dello psicologo', icona: Brain },
+  { to: '/info/animazione', label: 'Strumenti di animazione', icona: PartyPopper },
   { to: '/info/archivio-giochi', label: 'Archivio giochi', icona: BookOpen },
   { to: '/info/quiz', label: 'Quiz al volo', icona: Lightbulb },
   { to: '/info/tappabuchi', label: 'Prove tappabuchi (max 5 minuti)', icona: Zap },
