@@ -149,7 +149,7 @@ export interface Disponibilita { profilo_id: string; settimana: number; fascia_o
 export interface Squadra { id: number; nome: string; colore: string; fascia_id: number | null; ordine: number; attiva: boolean }
 export interface SquadraAnimatore { squadra_id: number; profilo_id: string }
 
-export interface Campo { id: number; nome: string; sede: Sede | null; ordine: number; attivo: boolean }
+export interface Campo { id: number; nome: string; sede: Sede; ordine: number; attivo: boolean }
 export interface TipoGioco { id: number; nome: string; punti: number[]; ordine: number }
 export interface SlotGioco { id: string; giorno: string; ora_inizio: string; ora_fine: string; fascia_id: number | null; tipo_gioco_id: number | null; note: string | null }
 export type PerCompito = 'gioco' | 'squadra'
@@ -163,6 +163,9 @@ export interface Gioco {
   fascia_id: number
   tipo_gioco_id: number
   campo_id: number | null
+  /** Orario dentro lo slot: vuoto = tutto lo slot */
+  ora_inizio: string | null
+  ora_fine: string | null
   regole: string
   vittoria: string
   spiegatore_id: string | null

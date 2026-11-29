@@ -1,5 +1,6 @@
 import type { Campo, Gioco, TipoGioco } from '../lib/tipi'
 import { STATI_GIOCO, testoCompito } from '../lib/giochi'
+import { ora } from '../lib/date'
 import ChecklistMateriale from './ChecklistMateriale'
 
 /** Dettagli di un gioco: tipo, campo, chi spiega, regole, vittoria, compiti, materiale */
@@ -12,7 +13,7 @@ export default function SchedaGioco({ gioco, tipi, campi, nomi, mostraStato }: {
     <details className="gioco">
       <summary>
         <strong>{gioco.nome}</strong>
-        <span className="sotto"> · {tipo?.nome}{gioco.campo_id ? ` · ${campi.find((c) => c.id === gioco.campo_id)?.nome ?? ''}` : ''}</span>
+        <span className="sotto"> · {tipo?.nome}{gioco.ora_inizio && gioco.ora_fine ? ` · ${ora(gioco.ora_inizio)}–${ora(gioco.ora_fine)}` : ''}{gioco.campo_id ? ` · ${campi.find((c) => c.id === gioco.campo_id)?.nome ?? ''}` : ''}</span>
         {mostraStato && <span className={`badge ${badge}`} style={{ marginLeft: 8 }}>{STATI_GIOCO[gioco.stato]}</span>}
       </summary>
       <div className="gioco-corpo">
