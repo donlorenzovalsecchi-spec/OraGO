@@ -18,7 +18,7 @@ const giochi: Gioco[] = [
 export default function Animazione() {
   return (
     <>
-      <h1>Strumenti di animazione</h1>
+      <h1>Giochi di gruppo</h1>
       <p className="sotto">Giochi da fare in cerchio o a squadre con un solo telefono. Funzionano anche senza rete.</p>
       <nav className="scheda" style={{ paddingTop: 0, paddingBottom: 0 }}>
         {giochi.map(({ to, label, descrizione, icona: Icona }) => (
