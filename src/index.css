@@ -382,3 +382,9 @@ fieldset .schede-giorni { flex-wrap: wrap; }
 .banner-corpo svg { flex: none; margin-top: 2px; color: var(--accento-testo); }
 .banner-testo { display: block; color: var(--testo-2); font-size: 0.92rem; overflow-wrap: anywhere; }
 @keyframes scendi { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Gioco dello psicologo */
+.criterio-segreto { text-align: center; }
+.criterio-testo { font-size: 1.35rem; font-weight: 700; line-height: 1.35; margin: 8px 0 16px; }
+.criterio-testo.coperto { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--testo-2); }
+.numero-grande { font-size: 1.6rem; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }

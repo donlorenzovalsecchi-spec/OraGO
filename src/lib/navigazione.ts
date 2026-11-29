@@ -35,6 +35,7 @@ const TITOLI: Record<string, string> = {
   '/info/dadi': 'Dadi',
   '/info/segnapunti': 'Segnapunti',
   '/info/sorteggio': 'Sorteggio',
+  '/info/psicologo': 'Gioco dello psicologo',
   '/coord/pensieri': 'Pensiero del giorno',
   '/info/archivio-giochi': 'Archivio giochi',
   '/info/quiz': 'Quiz al volo',

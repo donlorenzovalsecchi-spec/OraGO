@@ -27,6 +27,7 @@ import Timer from './pages/strumenti/Timer'
 import Dadi from './pages/strumenti/Dadi'
 import Segnapunti from './pages/strumenti/Segnapunti'
 import Sorteggio from './pages/strumenti/Sorteggio'
+import Psicologo from './pages/strumenti/Psicologo'
 const ArchivioGiochi = lazy(() => import('./pages/ArchivioGiochi'))
 const Quiz = lazy(() => import('./pages/Quiz'))
 const Tappabuchi = lazy(() => import('./pages/Tappabuchi'))
@@ -101,6 +102,7 @@ function Rotte() {
         <Route path="info/dadi" element={<Dadi />} />
         <Route path="info/segnapunti" element={<Segnapunti />} />
         <Route path="info/sorteggio" element={<Sorteggio />} />
+        <Route path="info/psicologo" element={<Psicologo />} />
         <Route path="info/archivio-giochi" element={<Suspense fallback={<Caricamento />}><ArchivioGiochi /></Suspense>} />
         <Route path="info/quiz" element={<Suspense fallback={<Caricamento />}><Quiz /></Suspense>} />
         <Route path="info/tappabuchi" element={<Suspense fallback={<Caricamento />}><Tappabuchi /></Suspense>} />
